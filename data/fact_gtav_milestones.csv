@@ -1,0 +1,11 @@
+date,period_label,units_m,qualifier,figure_type,source,confidence
+2014-11-30,Nov 2014,45,exact,official,"Take-Two (reported Nov 2014, ~14 months after launch)",high
+2018-12-31,2018,90,year only,official,Read from ShaneTheGamer chart of Take-Two milestones,medium - verify
+2020-12-31,2020,135,year only,official,Read from ShaneTheGamer chart of Take-Two milestones,medium - verify
+2021-02-28,Feb 2021,140,exact,official,Take-Two filings/calls via getcompound.ai,high
+2022-12-31,2022,180,year only,official,Read from ShaneTheGamer chart of Take-Two milestones,medium - verify
+2024-12-31,2024,205,year only,official,Read from ShaneTheGamer chart of Take-Two milestones,medium - verify
+2025-08-31,Aug 2025,215,over,official,Take-Two (per ShaneTheGamer),high
+2026-02-28,Feb 2026,225,over,official,Take-Two Q3 FY2026 / 10-K (over 225M),high
+2026-08-31,Aug 2026,230,over,official,"Take-Two, Aug 2026",high
+2026-11-09,Nov 2026,235,nearly,official,"Take-Two Q2 FY2027 investor presentation, 9 Nov 2026",high

@@ -1,0 +1,5 @@
+region_code,region,sort_order
+NA,North America,1
+EU,Europe,2
+JP,Japan,3
+Other,Rest of world,4

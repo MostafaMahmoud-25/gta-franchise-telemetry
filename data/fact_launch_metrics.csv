@@ -1,0 +1,22 @@
+metric_key,game,metric,value,unit,figure_type,as_of,source,figure_group
+vi_prerelease_units,GTA VI,Units sold before release,32.5,million units,official,2026-11-19,Take-Two press release 20 Nov 2026,Official
+vi_day1_retail_usd_m,GTA VI,"Day-one retail sales (worldwide, to end of 19 Nov)",3790.0,USD million,official (company estimate),2026-11-19,Take-Two press release 20 Nov 2026,Official
+vi_digital_preorders_units,GTA VI,Digital pre-orders by launch day,17.0,million units,estimate,2026-11-19,Sensor Tower via PocketGamer.biz,Estimate
+vi_digital_preorders_usd_m,GTA VI,Digital pre-orders by launch day (value),1650.0,USD million,estimate,2026-11-19,Sensor Tower via PocketGamer.biz,Estimate
+vi_day1_ps5_units,GTA VI,Launch-day digital sales - PS5,18.44,million units,estimate,2026-11-19,Sensor Tower via VICE,Estimate
+vi_day1_ps5_usd_m,GTA VI,Launch-day digital sales - PS5 (value),1770.0,USD million,estimate,2026-11-19,Sensor Tower via VICE,Estimate
+vi_day1_xbox_units,GTA VI,Launch-day digital sales - Xbox,6.15,million units,estimate,2026-11-19,Sensor Tower via VICE,Estimate
+vi_day1_xbox_usd_m,GTA VI,Launch-day digital sales - Xbox (value),588.0,USD million,estimate,2026-11-19,Sensor Tower via VICE,Estimate
+vi_weekend_units,GTA VI,"Copies sold, launch weekend (19-22 Nov)",44.9,million units,estimate,2026-11-22,Alinea Analytics,Estimate
+vi_to22nov_units,GTA VI,Copies sold to end of 22 Nov,47.8,million units,estimate,2026-11-22,Sensor Tower,Estimate
+vi_week1_units,GTA VI,"Copies sold, first week",53.0,million units,estimate,2026-11-26,Alinea Analytics,Estimate
+vi_week1_usd_m,GTA VI,"Revenue, first week",4700.0,USD million,estimate,2026-11-26,Alinea Analytics,Estimate
+vi_week1_ps5_pct,GTA VI,First-week units - PS5 share,75.7,percent,estimate,2026-11-26,Alinea Analytics,Estimate
+vi_week1_ps5_units,GTA VI,First-week units - PS5,40.1,million units,estimate (derived),2026-11-26,Alinea Analytics (75.7% of 53M),Estimate
+vi_week1_xbox_units,GTA VI,First-week units - Xbox Series,12.9,million units,estimate (derived),2026-11-26,Alinea Analytics (24.3% of 53M),Estimate
+vi_metacritic,GTA VI,Metacritic critic score,99.0,score,official aggregator,2026-11-26,"Metacritic, 153 reviews",Third-party data
+vi_peak_stream_viewers,GTA VI,Peak concurrent stream viewers,7915475.0,viewers,tracker,2026-11-19,Streams Charts,Estimate
+vi_uk_boxed_gbp_m,GTA VI,"UK boxed revenue, 3 days",32.0,GBP million,official chart data,2026-11-21,NielsenIQ (GfK),Third-party data
+vi_japan_boxed_units,GTA VI,"Japan boxed PS5 copies, 4 days",200759.0,units,official chart data,2026-11-22,Famitsu via Gematsu,Third-party data
+v_day1_units,GTA V,First-24-hour copies (2013),11.21,million units,official,2013-09-17,Guinness World Records,Official
+v_day1_usd_m,GTA V,First-24-hour revenue (2013),815.7,USD million,official,2013-09-17,Guinness World Records,Official

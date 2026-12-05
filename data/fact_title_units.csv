@@ -1,0 +1,20 @@
+title_id,source_type,units_m,basis,as_of,source
+T01,VGChartz,2.56,VGChartz scrape (data to ~2016),,VGChartz via Kaggle/GitHub
+T02,VGChartz,3.42,VGChartz scrape (data to ~2016),,VGChartz via Kaggle/GitHub
+T04,Reported,14.5,approx (historical reporting),historical,ShaneTheGamer GTA sales stats (updated 2026-11-27); Rockstar/VGChartz historical
+T04,VGChartz,13.11,VGChartz scrape (data to ~2016),,VGChartz via Kaggle/GitHub
+T05,Reported,17.5,approx (historical reporting),historical,ShaneTheGamer GTA sales stats (updated 2026-11-27)
+T05,VGChartz,16.19,VGChartz scrape (data to ~2016),,VGChartz via Kaggle/GitHub
+T07,Reported,27.5,approx (historical reporting),historical,ShaneTheGamer GTA sales stats (updated 2026-11-27)
+T07,VGChartz,23.86,VGChartz scrape (data to ~2016),,VGChartz via Kaggle/GitHub
+T08,Reported,8.0,approx (historical reporting),historical,ShaneTheGamer GTA sales stats (updated 2026-11-27)
+T08,VGChartz,11.26,VGChartz scrape (data to ~2016),,VGChartz via Kaggle/GitHub
+T09,Reported,7.0,approx (historical reporting),historical,ShaneTheGamer GTA sales stats (updated 2026-11-27)
+T09,VGChartz,6.05,VGChartz scrape (data to ~2016),,VGChartz via Kaggle/GitHub
+T10,Reported,25.0,approx (historical reporting),historical,ShaneTheGamer GTA sales stats (updated 2026-11-27)
+T10,VGChartz,22.47,VGChartz scrape (data to ~2016),,VGChartz via Kaggle/GitHub
+T11,VGChartz,2.43,VGChartz scrape (data to ~2016),,VGChartz via Kaggle/GitHub
+T12,Reported,235.0,nearly 235M (rounded milestone),2026-11-09,"Take-Two earnings call / investor presentation, 9 Nov 2026"
+T12,VGChartz,55.92,VGChartz scrape (data to ~2016),,VGChartz via Kaggle/GitHub
+T13,Reported,19.0,"approx, combined 3 games, by 2023",2023,ShaneTheGamer GTA sales stats (updated 2026-11-27)
+T14,Reported,32.5,"official, pre-release units only",2026-11-20,"Take-Two press release, 20 Nov 2026"

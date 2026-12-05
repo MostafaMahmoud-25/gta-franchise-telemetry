@@ -1,0 +1,15 @@
+title_id,title,short_name,type,release_year,sort_order
+T01,Grand Theft Auto,GTA,Mainline,1997,1
+T02,Grand Theft Auto 2,GTA 2,Mainline,1999,2
+T03,"Grand Theft Auto: Mission Pack #1, London 1969","GTA: Mission Pack #1, London 1969",Expansion,1999,3
+T04,Grand Theft Auto III,GTA III,Mainline,2001,4
+T05,Grand Theft Auto: Vice City,GTA: Vice City,Mainline,2002,5
+T06,GTA III + Vice City Double Pack,GTA III + Vice City Double Pack,Compilation,2003,6
+T07,Grand Theft Auto: San Andreas,GTA: San Andreas,Mainline,2004,7
+T08,Grand Theft Auto: Liberty City Stories,GTA: Liberty City Stories,Spin-off,2005,8
+T09,Grand Theft Auto: Vice City Stories,GTA: Vice City Stories,Spin-off,2006,9
+T10,Grand Theft Auto IV,GTA IV,Mainline,2008,10
+T11,Grand Theft Auto: Chinatown Wars,GTA: Chinatown Wars,Spin-off,2009,11
+T12,Grand Theft Auto V,GTA V,Mainline,2013,12
+T13,Grand Theft Auto: The Trilogy - Definitive Edition,GTA: The Trilogy - Definitive Edition,Remaster,2021,13
+T14,Grand Theft Auto VI,GTA VI,Mainline,2026,14
