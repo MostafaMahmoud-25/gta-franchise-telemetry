@@ -17,8 +17,18 @@ const CONFIG = {
   ],
 
   introMs: 5200,        // how long the boot intro plays before auto-continuing
-  minCoverMs: 1800,     // minimum time the loading bar covers the report (lets Power BI finish drawing)
+  minCoverMs: 2400,     // minimum time the loading bar covers the report
+  settleAfterLoadMs: 2200, // extra wait AFTER Power BI reports "loaded", so its logo splash is hidden
   failAfterMs: 25000,   // stop waiting for the report after this long
+
+  // The report has its own page buttons (top right). The site's tabs replace them, so
+  // this covers them with a matching dark patch (keeps the tabs and the report in sync).
+  // Set to false to show the report's own buttons again.
+  hideInnerNav: true,
+
+  // Thin light lines at the sides? The real fix is the report's Wallpaper colour (see README).
+  // If they remain, try 1.012 here. 1 = off.
+  zoom: 1,
 
   // Power BI's "Publish to web" adds a ~36px footer bar (page arrows, share button).
   // true  = crop it off for a cleaner look (you still get the Fullscreen button above)
@@ -164,6 +174,8 @@ function setProgress(p, i) {
   if (fill) fill.style.width = v;
 }
 function markActive(i) {
+  const pn = String(i + 1).padStart(2, "0"), tot = String(CONFIG.pages.length).padStart(2, "0");
+  $("#navPatchText").textContent = "PAGE " + pn + " / " + tot;
   tabs.forEach((t, k) => {
     t.classList.toggle("active", k === i);
     if (k !== i) t.querySelector(".fill").style.width = "0%";
@@ -183,16 +195,16 @@ function goTo(i, opts = {}) {
   setProgress(0, i);
   history.replaceState(null, "", "#" + CONFIG.pages[i].key);
 
-  let loaded = false, cur = 0;
+  let loaded = false, loadedAt = 0, cur = 0;
   const t0 = performance.now();
-  const done = () => { loaded = true; };
+  const done = () => { loaded = true; loadedAt = performance.now(); };
   iframe.addEventListener("load", done, { once: true });
   iframe.src = pageUrl(i);
 
   (function tick(now) {
     if (my !== token) return;                       // a newer page switch took over
     const t = now - t0;
-    const ready = loaded && t >= CONFIG.minCoverMs;
+    const ready = loaded && t >= CONFIG.minCoverMs && (now - loadedAt) >= CONFIG.settleAfterLoadMs;
     const timedOut = t > CONFIG.failAfterMs;
     const target = (ready || timedOut) ? 100 : Math.min(90, 90 * (1 - Math.exp(-t / 1100)));
     cur += (target - cur) * (target === 100 ? .14 : .06) + (target === 100 ? .4 : 0);
@@ -227,13 +239,17 @@ addEventListener("hashchange", () => {
   if (introDone && i >= 0) goTo(i);
 });
 $("#btnFull").addEventListener("click", () => {
-  const el = frameEl;
+  const el = $("#theater");
   if (document.fullscreenElement) document.exitFullscreen();
   else if (el.requestFullscreen) el.requestFullscreen();
   else window.open(CONFIG.reportUrl, "_blank", "noopener");
 });
 $("#btnOpen").href = CONFIG.reportUrl;
 $("#btnReplay").addEventListener("click", runIntro);
+
+// cover the report's own page buttons + optional edge zoom
+$("#navPatch").classList.toggle("on", !!CONFIG.hideInnerNav);
+if (CONFIG.zoom && CONFIG.zoom !== 1) { iframe.style.transform = "scale(" + CONFIG.zoom + ")"; iframe.style.transformOrigin = "50% 0"; }
 
 // crop Power BI's footer bar
 document.documentElement.style.setProperty("--cropx", CONFIG.cropFooter ? CONFIG.footerPx + "px" : "0px");
