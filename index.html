@@ -29,20 +29,19 @@
 
 <!-- ============ APP ============ -->
 <div class="app" id="app">
+  <div class="theater" id="theater">
   <header class="top">
     <div class="brand">
       <b>GTA FRANCHISE ANALYTICS</b>
-      <span>Official Take-Two figures vs tracker estimates &middot; as of Dec 2026</span>
+      <span>Official vs estimates &middot; Dec 2026</span>
     </div>
+    <nav class="tabs" id="tabs" aria-label="Report pages"></nav>
     <div class="tools">
       <button id="btnFull" type="button" title="Fullscreen">&#x26F6; Fullscreen</button>
       <a id="btnOpen" href="#" target="_blank" rel="noopener">Open report &#x2197;</a>
       <button id="btnReplay" type="button" title="Replay intro">&#x21BB; Intro</button>
     </div>
   </header>
-
-  <div class="theater" id="theater">
-  <nav class="tabs" id="tabs" aria-label="Report pages"></nav>
 
   <main class="stage" id="stage">
     <div class="frame" id="frame">
@@ -55,7 +54,6 @@
         <div class="cover-hint">If nothing appears after a while, use <b>Open report</b> above.</div>
       </div>
     </div>
-    <div class="hint">Use &larr; &rarr; to switch pages &middot; click inside the report to filter &amp; cross-highlight</div>
   </main>
   </div>
 
@@ -64,6 +62,7 @@
       Built by <b>Mostafa Mahmoud</b> with Power BI &middot;
       <a href="https://github.com/MostafaMahmoud-25/gta-franchise-telemetry" target="_blank" rel="noopener">Source on GitHub</a>
     </div>
+    <div class="legal" style="margin-bottom:8px">Tip: use the &larr; &rarr; keys to switch pages, and click inside the report to filter and cross-highlight.</div>
     <div class="legal">Fan-made, for portfolio purposes. Not affiliated with or endorsed by Rockstar Games or Take-Two Interactive. Grand Theft Auto is a trademark of Take-Two Interactive Software, Inc.</div>
   </footer>
 </div>

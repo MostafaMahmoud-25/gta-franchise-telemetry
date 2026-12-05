@@ -1,13 +1,19 @@
 :root{
-  --bg:#07050f; --text:#ece8ff; --muted:#a39dc4; --line:rgba(255,255,255,.12);
+  --bg:#05030b; --text:#ece8ff; --muted:#a39dc4; --line:rgba(255,255,255,.12);
   --pink:#ff4fa3; --cyan:#2de2e6; --gold:#ffb347; --violet:#9b7bff;
   --cropx:0px;
+  --edge:4px;
+  /* width of the header, tabs and report. Height-limited so it fits the screen without scrolling. */
+  --w:min(98vw,1900px,calc((100vh - 96px) * 16 / 9));
 }
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--text);overflow-x:hidden;
      font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 #bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+/* soft dark vignette so the page blends into the report's #0f0b1a background */
+body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(5,3,11,0) 35%,rgba(5,3,11,.65) 100%)}
 
 /* ================= INTRO ================= */
 #intro{position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column;
@@ -56,34 +62,39 @@ body{margin:0;background:var(--bg);color:var(--text);overflow-x:hidden;
      padding:14px 16px 18px;opacity:0;visibility:hidden;transition:opacity 1.1s ease}
 .app.show{opacity:1;visibility:visible}
 
-.top{width:min(96vw,1400px);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top{width:var(--w);display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.brand{flex:none}
 .brand b{display:block;font-size:17px;letter-spacing:.14em;
   background:linear-gradient(90deg,var(--gold),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand span{font-size:12px;color:var(--muted)}
-.tools{display:flex;gap:8px;flex-wrap:wrap}
-.tools button,.tools a{background:rgba(26,20,48,.65);color:var(--muted);border:1px solid var(--line);
+.tools{display:flex;gap:8px;flex:none}
+.tools button,.tools a{background:rgba(15,11,26,.72);color:var(--muted);border:1px solid var(--line);
   padding:8px 13px;border-radius:999px;font-size:12.5px;cursor:pointer;text-decoration:none;
   backdrop-filter:blur(8px);transition:.15s}
 .tools button:hover,.tools a:hover{color:#fff;border-color:rgba(255,79,163,.6)}
 
-.tabs{width:min(96vw,1400px);display:flex;gap:6px;overflow-x:auto;margin:12px 0 10px;padding-bottom:2px;scrollbar-width:none}
+.tabs{flex:1 1 440px;min-width:0;display:flex;gap:6px;overflow-x:auto;margin:0;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{position:relative;overflow:hidden;flex:1 0 auto;padding:11px 18px;border-radius:11px;cursor:pointer;
-  background:rgba(26,20,48,.62);backdrop-filter:blur(8px);border:1px solid var(--line);color:var(--muted);
-  font-size:14px;font-family:inherit;transition:color .2s,border-color .2s,background .2s,transform .2s;white-space:nowrap}
+.tab{position:relative;overflow:hidden;flex:1 0 auto;padding:9px 13px;border-radius:11px;cursor:pointer;
+  background:rgba(15,11,26,.72);backdrop-filter:blur(8px);border:1px solid var(--line);color:var(--muted);
+  font-size:13.5px;font-family:inherit;transition:color .2s,border-color .2s,background .2s,transform .2s;white-space:nowrap}
 .tab:hover{color:#fff;transform:translateY(-1px)}
 .tab.active{color:#fff;border-color:rgba(255,79,163,.55);background:rgba(255,79,163,.13)}
 .tab .fill{position:absolute;left:0;bottom:0;height:3px;width:0;
   background:linear-gradient(90deg,var(--pink),var(--gold));box-shadow:0 0 10px var(--pink)}
 
 .theater{width:100%;display:flex;flex-direction:column;align-items:center}
-.stage{width:min(96vw,1400px,calc((100vh - 200px) * 16 / 9));min-width:min(96vw,320px)}
+.stage{width:var(--w);min-width:min(96vw,320px)}
 .frame{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#120d24;
-  box-shadow:0 0 0 1px rgba(255,255,255,.1),0 0 60px rgba(255,79,163,.20),0 0 130px rgba(45,226,230,.12);
+  box-shadow:0 0 0 1px rgba(255,255,255,.08),0 0 50px rgba(255,79,163,.11),0 0 110px rgba(45,226,230,.06);
   animation:glowPulse 7s ease-in-out infinite}
 @keyframes glowPulse{
-  0%,100%{box-shadow:0 0 0 1px rgba(255,255,255,.1),0 0 60px rgba(255,79,163,.20),0 0 130px rgba(45,226,230,.10)}
-  50%{box-shadow:0 0 0 1px rgba(255,255,255,.14),0 0 80px rgba(155,123,255,.26),0 0 150px rgba(255,79,163,.14)}}
+  0%,100%{box-shadow:0 0 0 1px rgba(255,255,255,.08),0 0 50px rgba(255,79,163,.11),0 0 110px rgba(45,226,230,.05)}
+  50%{box-shadow:0 0 0 1px rgba(255,255,255,.11),0 0 66px rgba(155,123,255,.15),0 0 130px rgba(255,79,163,.07)}}
+/* dark strips over the left/right edges: hide the report's light wallpaper lines */
+.frame::before,.frame::after{content:"";position:absolute;top:0;bottom:0;width:var(--edge);background:#0f0b1a;z-index:2;pointer-events:none}
+.frame::before{left:0}
+.frame::after{right:0}
 .frame iframe{position:absolute;left:0;top:0;width:100%;height:calc(100% + var(--cropx));border:0;opacity:0;transition:opacity .7s ease}
 .frame.ready iframe{opacity:1}
 .progress-top{position:absolute;left:0;top:0;height:3px;width:0;z-index:4;
@@ -105,11 +116,8 @@ body{margin:0;background:var(--bg);color:var(--text);overflow-x:hidden;
 .legal{margin-top:6px;font-size:11px;color:rgba(255,255,255,.32);line-height:1.5}
 
 /* fullscreen: tabs + report together, so navigation still works */
-.theater:fullscreen{width:100vw;height:100vh;justify-content:center;padding:10px 0;
+.theater:fullscreen{--w:min(99vw,calc((100vh - 84px) * 16 / 9));width:100vw;height:100vh;justify-content:center;padding:8px 0;
   background:radial-gradient(ellipse at 25% 15%,#2a1448 0%,#0c0818 65%)}
-.theater:fullscreen .tabs{margin:0 0 8px}
-.theater:fullscreen .stage{width:min(98vw,calc((100vh - 80px) * 16 / 9))}
-.theater:fullscreen .hint{display:none}
 
 /* patch that hides the report's own page buttons (the site's tabs replace them) */
 .navpatch{position:absolute;z-index:2;left:42.19%;top:1.11%;width:56.25%;height:6.67%;background:#0f0b1a;

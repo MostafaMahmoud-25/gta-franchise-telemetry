@@ -30,6 +30,10 @@ const CONFIG = {
   // If they remain, try 1.012 here. 1 = off.
   zoom: 1,
 
+  // Dark strips (in px) laid over the left and right edges of the report to hide thin light
+  // lines. Raise it (6, 8) if lines remain, set 0 to turn off. Power BI wallpaper colour is the proper fix.
+  edgeCoverPx: 4,
+
   // Power BI's "Publish to web" adds a ~36px footer bar (page arrows, share button).
   // true  = crop it off for a cleaner look (you still get the Fullscreen button above)
   // false = leave Power BI's footer visible
@@ -75,7 +79,7 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function frame(t) {
     // base
     const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "#0c0818"); g.addColorStop(.6, "#10091f"); g.addColorStop(1, "#190a24");
+    g.addColorStop(0, "#07040e"); g.addColorStop(.6, "#0a0613"); g.addColorStop(1, "#0f0717");
     ctx.globalCompositeOperation = "source-over";
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
 
@@ -86,8 +90,8 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const py = (o.y + Math.cos(t * o.sy + o.ph) * .08 + mouse.ny * .02) * h;
       const r = o.r * Math.max(w, h) * .6;
       const rg = ctx.createRadialGradient(px, py, 0, px, py, r);
-      rg.addColorStop(0, `rgba(${o.c},.20)`);
-      rg.addColorStop(.5, `rgba(${o.c},.07)`);
+      rg.addColorStop(0, `rgba(${o.c},.10)`);
+      rg.addColorStop(.5, `rgba(${o.c},.035)`);
       rg.addColorStop(1, `rgba(${o.c},0)`);
       ctx.fillStyle = rg; ctx.fillRect(0, 0, w, h);
     }
@@ -101,7 +105,7 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
         if (p.x < -10) p.x = w + 10; if (p.x > w + 10) p.x = -10;
       }
-      const a = p.a * (.6 + .4 * Math.sin(p.tw));
+      const a = p.a * .75 * (.6 + .4 * Math.sin(p.tw));
       ctx.fillStyle = `rgba(${p.col},${a})`;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
     }
@@ -247,6 +251,7 @@ $("#btnFull").addEventListener("click", () => {
 $("#btnOpen").href = CONFIG.reportUrl;
 $("#btnReplay").addEventListener("click", runIntro);
 
+document.documentElement.style.setProperty("--edge", (CONFIG.edgeCoverPx || 0) + "px");
 // cover the report's own page buttons + optional edge zoom
 $("#navPatch").classList.toggle("on", !!CONFIG.hideInnerNav);
 if (CONFIG.zoom && CONFIG.zoom !== 1) { iframe.style.transform = "scale(" + CONFIG.zoom + ")"; iframe.style.transformOrigin = "50% 0"; }
