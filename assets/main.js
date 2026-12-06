@@ -21,6 +21,9 @@ const CONFIG = {
   settleAfterLoadMs: 500, // extra wait AFTER Power BI reports "loaded", so its logo splash is hidden
   failAfterMs: 25000,   // stop waiting for the report after this long
 
+  // When a page finishes loading, the report "fills up" from bottom to top with a glowing sweep line.
+  revealEffect: true,
+
 
   // Power BI leaves a small fixed margin around the page when it fits it into the embed, which shows as
   // light borders. autoFit scales the report up slightly so the page fills the frame exactly.
@@ -154,6 +157,12 @@ addEventListener("keydown", e => { if (!introDone) endIntro(); });
    3. REPORT + PAGE SWITCHING (with bar-fill transition)
    ===================================================================== */
 const iframe = $("#report"), frameEl = $("#frame"), tabsEl = $("#tabs");
+if (CONFIG.revealEffect) {
+  frameEl.classList.add("fx");
+  const sweep = document.createElement("div");
+  sweep.className = "sweep";
+  frameEl.appendChild(sweep);
+}
 const coverBar = $("#coverBar"), progTop = $("#progTop"), coverLabel = $("#coverLabel");
 let current = -1, token = 0, started = false;
 

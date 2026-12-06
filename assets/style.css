@@ -98,6 +98,14 @@ body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
 .frame::after{right:0}
 .frame iframe{position:absolute;left:0;top:0;width:100%;height:calc(100% + var(--cropx));border:0;opacity:0;transition:opacity .7s ease}
 .frame.ready iframe{opacity:1}
+/* bottom-to-top reveal when a page finishes loading */
+.frame.fx.ready .cover{transition:opacity .25s ease}
+.frame.fx.ready iframe{opacity:1;transition:none;animation:revealUp 1.15s cubic-bezier(.22,.7,.2,1) both}
+.frame .sweep{position:absolute;left:0;right:0;bottom:0;height:3px;z-index:4;opacity:0;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--pink),var(--gold),var(--cyan),transparent);box-shadow:0 0 24px var(--pink),0 0 48px rgba(255,79,163,.5)}
+.frame.fx.ready .sweep{animation:sweepUp 1.15s cubic-bezier(.22,.7,.2,1) both}
+@keyframes revealUp{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes sweepUp{0%{bottom:0;opacity:1}85%{opacity:1}100%{bottom:calc(100% - 3px);opacity:0}}
 .progress-top{position:absolute;left:0;top:0;height:3px;width:0;z-index:4;
   background:linear-gradient(90deg,var(--pink),var(--gold),var(--cyan));box-shadow:0 0 14px var(--pink)}
 .cover{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
