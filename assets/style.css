@@ -119,11 +119,6 @@ body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
 .theater:fullscreen{--w:min(99vw,calc((100vh - 84px) * 16 / 9));width:100vw;height:100vh;justify-content:center;padding:8px 0;
   background:radial-gradient(ellipse at 25% 15%,#2a1448 0%,#0c0818 65%)}
 
-/* patch that hides the report's own page buttons (the site's tabs replace them) */
-.navpatch{position:absolute;z-index:2;left:42.19%;top:1.11%;width:56.25%;height:6.67%;background:#0f0b1a;
-  display:none;align-items:center;justify-content:flex-end;padding-right:1.2%;
-  font-size:clamp(9px,.95vw,13px);letter-spacing:.32em;color:rgba(255,255,255,.35);font-variant-numeric:tabular-nums}
-.navpatch.on{display:flex}
 
 @media (max-width:700px){
   .brand b{font-size:14px}

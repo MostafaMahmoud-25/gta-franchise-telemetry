@@ -4,7 +4,7 @@
    ===================================================================== */
 const CONFIG = {
   // Your Publish-to-web link (the src of the iframe code Power BI gave you)
-  reportUrl: "https://app.powerbi.com/view?r=eyJrIjoiYzU2N2RkYzAtM2YxMS00NzFkLWFjNjAtMzM2NGFlY2I1Nzg0IiwidCI6ImVhZjYyNGM4LWEwYzQtNDE5NS04N2QyLTQ0M2U1ZDc1MTZjZCIsImMiOjh9",
+  reportUrl: "https://app.powerbi.com/view?r=eyJrIjoiNDkyMGJlM2UtZDhlMS00NzllLTkzMGMtNDA4YTEzNjY0ZDM2IiwidCI6ImVhZjYyNGM4LWEwYzQtNDE5NS04N2QyLTQ0M2U1ZDc1MTZjZCIsImMiOjh9",
 
   // Page IDs read from your .pbix (in report order)
   pages: [
@@ -21,10 +21,6 @@ const CONFIG = {
   settleAfterLoadMs: 2200, // extra wait AFTER Power BI reports "loaded", so its logo splash is hidden
   failAfterMs: 25000,   // stop waiting for the report after this long
 
-  // The report has its own page buttons (top right). The site's tabs replace them, so
-  // this covers them with a matching dark patch (keeps the tabs and the report in sync).
-  // Set to false to show the report's own buttons again.
-  hideInnerNav: true,
 
   // Thin light lines at the sides? The real fix is the report's Wallpaper colour (see README).
   // If they remain, try 1.012 here. 1 = off.
@@ -32,13 +28,17 @@ const CONFIG = {
 
   // Dark strips (in px) laid over the left and right edges of the report to hide thin light
   // lines. Raise it (6, 8) if lines remain, set 0 to turn off. Power BI wallpaper colour is the proper fix.
-  edgeCoverPx: 4,
+  edgeCoverPx: 3,
 
   // Power BI's "Publish to web" adds a ~36px footer bar (page arrows, share button).
   // true  = crop it off for a cleaner look (you still get the Fullscreen button above)
   // false = leave Power BI's footer visible
   cropFooter: true,
-  footerPx: 36
+  footerPx: 36,
+
+  // Makes the report area slightly TALLER than 16:9 so the page always fills the full width
+  // (no light side bars). The spare strip below the page is cropped off. 0 = off.
+  fitExtraPx: 10
 };
 
 const $ = s => document.querySelector(s);
@@ -178,8 +178,6 @@ function setProgress(p, i) {
   if (fill) fill.style.width = v;
 }
 function markActive(i) {
-  const pn = String(i + 1).padStart(2, "0"), tot = String(CONFIG.pages.length).padStart(2, "0");
-  $("#navPatchText").textContent = "PAGE " + pn + " / " + tot;
   tabs.forEach((t, k) => {
     t.classList.toggle("active", k === i);
     if (k !== i) t.querySelector(".fill").style.width = "0%";
@@ -252,12 +250,11 @@ $("#btnOpen").href = CONFIG.reportUrl;
 $("#btnReplay").addEventListener("click", runIntro);
 
 document.documentElement.style.setProperty("--edge", (CONFIG.edgeCoverPx || 0) + "px");
-// cover the report's own page buttons + optional edge zoom
-$("#navPatch").classList.toggle("on", !!CONFIG.hideInnerNav);
+// optional edge zoom
 if (CONFIG.zoom && CONFIG.zoom !== 1) { iframe.style.transform = "scale(" + CONFIG.zoom + ")"; iframe.style.transformOrigin = "50% 0"; }
 
 // crop Power BI's footer bar
-document.documentElement.style.setProperty("--cropx", CONFIG.cropFooter ? CONFIG.footerPx + "px" : "0px");
+document.documentElement.style.setProperty("--cropx", CONFIG.cropFooter ? (CONFIG.footerPx + CONFIG.fitExtraPx) + "px" : (CONFIG.fitExtraPx) + "px");
 
 /* ---------- start ---------- */
 if (params.has("nointro")) { introDone = true; $("#intro").classList.add("hide"); $("#app").classList.add("show"); startReport(); }
