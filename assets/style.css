@@ -4,7 +4,8 @@
   --cropx:0px;
   --edge:4px;
   /* width of the header, tabs and report. Height-limited so it fits the screen without scrolling. */
-  --w:min(98vw,1900px,calc((100vh - 96px) * 16 / 9));
+  --foot:0px; /* height of Power BI's footer bar when it is shown (set by main.js) */
+  --w:min(98vw,1900px,calc((100vh - 96px - var(--foot)) * 16 / 9));
 }
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -85,7 +86,7 @@ body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
 
 .theater{width:100%;display:flex;flex-direction:column;align-items:center}
 .stage{width:var(--w);min-width:min(96vw,320px)}
-.frame{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#120d24;
+.frame{position:relative;height:calc(var(--w) * 9 / 16 + var(--foot));border-radius:16px;overflow:hidden;background:#120d24;
   box-shadow:0 0 0 1px rgba(255,255,255,.08),0 0 50px rgba(255,79,163,.11),0 0 110px rgba(45,226,230,.06);
   animation:glowPulse 7s ease-in-out infinite}
 @keyframes glowPulse{
@@ -116,7 +117,7 @@ body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
 .legal{margin-top:6px;font-size:11px;color:rgba(255,255,255,.32);line-height:1.5}
 
 /* fullscreen: tabs + report together, so navigation still works */
-.theater:fullscreen{--w:min(99vw,calc((100vh - 84px) * 16 / 9));width:100vw;height:100vh;justify-content:center;padding:8px 0;
+.theater:fullscreen{--w:min(99vw,calc((100vh - 84px - var(--foot)) * 16 / 9));width:100vw;height:100vh;justify-content:center;padding:8px 0;
   background:radial-gradient(ellipse at 25% 15%,#2a1448 0%,#0c0818 65%)}
 
 

@@ -25,22 +25,19 @@ const CONFIG = {
   // Power BI leaves a small fixed margin around the page when it fits it into the embed, which shows as
   // light borders. autoFit scales the report up slightly so the page fills the frame exactly.
   // If light borders remain, raise pageMarginPx (12, 13). If the report's edges look clipped, lower it (9, 10).
-  autoFit: true,
+  autoFit: false,
   pageMarginPx: 11,
 
   // Dark strips (in px) laid over the left and right edges of the report to hide thin light
   // lines. Raise it (6, 8) if lines remain, set 0 to turn off. Power BI wallpaper colour is the proper fix.
-  edgeCoverPx: 1,
+  edgeCoverPx: 0,
 
-  // Power BI's "Publish to web" adds a ~36px footer bar (page arrows, share button).
-  // true  = crop it off for a cleaner look (you still get the Fullscreen button above)
-  // false = leave Power BI's footer visible
-  cropFooter: true,
-  footerPx: 36,
-
-  // Makes the report area slightly TALLER than 16:9 so the page always fills the full width
-  // (no light side bars). The spare strip below the page is cropped off. 0 = off.
-  fitExtraPx: 10
+  // Power BI's "Publish to web" footer bar (zoom slider, fit-to-page, fullscreen, share).
+  // false = show it (recommended, the zoom slider works)
+  // true  = crop it off for a cleaner look (the slider disappears)
+  cropFooter: false,
+  footerPx: 36,       // height of that footer bar. Adjust if the bar looks cut off or there's a gap
+  fitExtraPx: 0,
 };
 
 const $ = s => document.querySelector(s);
@@ -267,6 +264,7 @@ fitReport();
 
 // crop Power BI's footer bar
 document.documentElement.style.setProperty("--cropx", CONFIG.cropFooter ? (CONFIG.footerPx + CONFIG.fitExtraPx) + "px" : (CONFIG.fitExtraPx) + "px");
+document.documentElement.style.setProperty("--foot", CONFIG.cropFooter ? "0px" : CONFIG.footerPx + "px");
 
 /* ---------- start ---------- */
 if (params.has("nointro")) { introDone = true; $("#intro").classList.add("hide"); $("#app").classList.add("show"); startReport(); }
