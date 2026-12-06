@@ -22,13 +22,15 @@ const CONFIG = {
   failAfterMs: 25000,   // stop waiting for the report after this long
 
 
-  // Thin light lines at the sides? The real fix is the report's Wallpaper colour (see README).
-  // If they remain, try 1.012 here. 1 = off.
-  zoom: 1,
+  // Power BI leaves a small fixed margin around the page when it fits it into the embed, which shows as
+  // light borders. autoFit scales the report up slightly so the page fills the frame exactly.
+  // If light borders remain, raise pageMarginPx (12, 13). If the report's edges look clipped, lower it (9, 10).
+  autoFit: true,
+  pageMarginPx: 11,
 
   // Dark strips (in px) laid over the left and right edges of the report to hide thin light
   // lines. Raise it (6, 8) if lines remain, set 0 to turn off. Power BI wallpaper colour is the proper fix.
-  edgeCoverPx: 3,
+  edgeCoverPx: 1,
 
   // Power BI's "Publish to web" adds a ~36px footer bar (page arrows, share button).
   // true  = crop it off for a cleaner look (you still get the Fullscreen button above)
@@ -250,8 +252,18 @@ $("#btnOpen").href = CONFIG.reportUrl;
 $("#btnReplay").addEventListener("click", runIntro);
 
 document.documentElement.style.setProperty("--edge", (CONFIG.edgeCoverPx || 0) + "px");
-// optional edge zoom
-if (CONFIG.zoom && CONFIG.zoom !== 1) { iframe.style.transform = "scale(" + CONFIG.zoom + ")"; iframe.style.transformOrigin = "50% 0"; }
+// auto-fit: scale the iframe so the report page fills the frame (hides Power BI's side margins + footer sliver)
+function fitReport() {
+  if (!CONFIG.autoFit) return;
+  const W = iframe.offsetWidth;
+  if (!W) return;
+  const s = W / (W - 2 * CONFIG.pageMarginPx);
+  iframe.style.transformOrigin = "50% 0";
+  iframe.style.transform = "scale(" + s.toFixed(5) + ")";
+}
+if (window.ResizeObserver) new ResizeObserver(fitReport).observe(frameEl);
+addEventListener("resize", fitReport);
+fitReport();
 
 // crop Power BI's footer bar
 document.documentElement.style.setProperty("--cropx", CONFIG.cropFooter ? (CONFIG.footerPx + CONFIG.fitExtraPx) + "px" : (CONFIG.fitExtraPx) + "px");
