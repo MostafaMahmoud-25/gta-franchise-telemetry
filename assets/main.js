@@ -17,8 +17,8 @@ const CONFIG = {
   ],
 
   introMs: 5200,        // how long the boot intro plays before auto-continuing
-  minCoverMs: 2400,     // minimum time the loading bar covers the report
-  settleAfterLoadMs: 2200, // extra wait AFTER Power BI reports "loaded", so its logo splash is hidden
+  minCoverMs: 1200,     // minimum time the loading bar covers the report
+  settleAfterLoadMs: 500, // extra wait AFTER Power BI reports "loaded", so its logo splash is hidden
   failAfterMs: 25000,   // stop waiting for the report after this long
 
 
