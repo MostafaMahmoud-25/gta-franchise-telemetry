@@ -35,11 +35,13 @@ const CONFIG = {
   // lines. Raise it (6, 8) if lines remain, set 0 to turn off. Power BI wallpaper colour is the proper fix.
   edgeCoverPx: 0,
 
-  // Power BI's "Publish to web" footer bar (zoom slider, fit-to-page, fullscreen, share).
-  // false = show it (recommended, the zoom slider works)
-  // true  = crop it off for a cleaner look (the slider disappears)
-  cropFooter: false,
-  footerPx: 36,       // height of that footer bar. Adjust if the bar looks cut off or there's a gap
+  // Power BI's "Publish to web" has TWO strips at the bottom:
+  //   1) a zoom row (zoom slider, % and fit-to-page), kept visible, height zoomBarPx
+  //   2) a footer bar (page arrows, share, social icons), cropped off, height footerPx
+  // cropFooter: true = hide the footer bar (recommended, the site's tabs replace its page arrows)
+  cropFooter: true,
+  footerPx: 37,       // height of the footer bar. A thin light line at the very bottom? raise it by 1-2
+  zoomBarPx: 22,      // height of the zoom row that stays visible. Zoom row looks cut off? lower footerPx by 1-2
   fitExtraPx: 0,
 };
 
@@ -273,7 +275,7 @@ fitReport();
 
 // crop Power BI's footer bar
 document.documentElement.style.setProperty("--cropx", CONFIG.cropFooter ? (CONFIG.footerPx + CONFIG.fitExtraPx) + "px" : (CONFIG.fitExtraPx) + "px");
-document.documentElement.style.setProperty("--foot", CONFIG.cropFooter ? "0px" : CONFIG.footerPx + "px");
+document.documentElement.style.setProperty("--foot", ((CONFIG.cropFooter ? 0 : CONFIG.footerPx) + CONFIG.zoomBarPx) + "px");
 
 /* ---------- start ---------- */
 if (params.has("nointro")) { introDone = true; $("#intro").classList.add("hide"); $("#app").classList.add("show"); startReport(); }
