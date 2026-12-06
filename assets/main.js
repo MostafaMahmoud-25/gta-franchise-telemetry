@@ -4,7 +4,7 @@
    ===================================================================== */
 const CONFIG = {
   // Your Publish-to-web link (the src of the iframe code Power BI gave you)
-  reportUrl: "https://app.powerbi.com/view?r=eyJrIjoiNDkyMGJlM2UtZDhlMS00NzllLTkzMGMtNDA4YTEzNjY0ZDM2IiwidCI6ImVhZjYyNGM4LWEwYzQtNDE5NS04N2QyLTQ0M2U1ZDc1MTZjZCIsImMiOjh9",
+  reportUrl: "https://app.powerbi.com/view?r=eyJrIjoiYmQzYzA4NjktZDNiYy00ZTdlLTk5MTUtMDJjZDJiZmJmOTBhIiwidCI6ImVhZjYyNGM4LWEwYzQtNDE5NS04N2QyLTQ0M2U1ZDc1MTZjZCIsImMiOjh9",
 
   // Page IDs read from your .pbix (in report order)
   pages: [
