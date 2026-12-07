@@ -156,7 +156,10 @@ function endIntro(force = false) {
   clearTimeout(gateTimer);
   const app = $("#app"), intro = $("#intro"), star = $("#travelStar"), anchor = $(".i-stars-slot");
   const wanted = $("#wantedStars");
+  let revealFallback;
   const finish = () => {
+    if (introDone) return;
+    clearTimeout(revealFallback);
     wanted.hidden = true;
     wanted.className = "wanted-stars is-lit";
     anchor.appendChild(wanted);
@@ -177,6 +180,8 @@ function endIntro(force = false) {
     startReport();
   };
   if (reduceMotion || !CSS.supports("clip-path", "polygon(0px 0px, 1px 0px, 0px 1px)")) { finish(); return; }
+  // Reveal the dashboard even if the animation is interrupted.
+  revealFallback = setTimeout(finish, 6000);
   const points = Array.from({length:10}, (_,i) => {
     const angle = -Math.PI / 2 + i * Math.PI / 5;
     const radius = i % 2 ? .43 : 1;
