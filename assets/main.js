@@ -106,6 +106,15 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* =====================================================================
    2. BOOT INTRO
    ===================================================================== */
+let soundContext = null;
+function getSoundContext() {
+  if (!soundContext) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) throw new Error("Web Audio is unavailable in this browser.");
+    soundContext = new AudioContextClass();
+  }
+  return soundContext;
+}
 const params = new URLSearchParams(location.search);
 let introDone = false, introElapsed = false, gateTimer = null, starOpening = false;
 let artworkTimer = null, artworkGeneration = 0;
@@ -145,8 +154,13 @@ function endIntro(force = false) {
   starOpening = true;
   stopArtwork();
   clearTimeout(gateTimer);
-  const app = $("#app"), intro = $("#intro"), star = $("#travelStar"), anchor = $("#loadingStar");
+  const app = $("#app"), intro = $("#intro"), star = $("#travelStar"), anchor = $(".i-stars-slot");
+  const wanted = $("#wantedStars");
   const finish = () => {
+    wanted.hidden = true;
+    wanted.className = "wanted-stars is-lit";
+    anchor.appendChild(wanted);
+    wanted.removeAttribute("style");
     intro.style.transition = "none";
     intro.classList.add("hide");
     app.classList.add("show");
@@ -170,36 +184,52 @@ function endIntro(force = false) {
   });
   const shape = $("#travelStarShape");
   shape.setAttribute("points",points.map(([x,y])=>`${x*30},${y*30}`).join(" "));
-  const origin = anchor.getBoundingClientRect();
-  star.removeAttribute("hidden");
+  const origin = wanted.getBoundingClientRect();
+  const starRadius = wanted.querySelector("svg").getBoundingClientRect().width * 30 / 64;
+  wanted.hidden = false;
+  wanted.className = "wanted-stars is-lit is-traveling";
+  document.body.appendChild(wanted);
+  const startX = origin.left + origin.width / 2;
+  const startY = origin.top + origin.height / 2;
+  wanted.style.left = `${startX}px`;
+  wanted.style.top = `${startY}px`;
   intro.classList.add("star-flight");
   star.classList.remove("is-opening");
   anchor.style.opacity = "0";
   app.inert = true;
   intro.inert = true;
-  const ease = p => p < .5 ? 4*p**3 : 1-(-2*p+2)**3/2;
-  const place = (x,y,scale=1,rotation=0) => {
+  const place = (x,y,scale=1) => {
     star.style.left = `${x}px`;
     star.style.top = `${y}px`;
-    star.style.transform = `translate(-50%,-50%) rotate(${rotation}deg) scale(${scale})`;
+    star.style.transform = `translate(-50%,-50%) scale(${scale})`;
   };
-  const startX = origin.left+origin.width/2, startY = origin.top+origin.height/2;
-  place(startX,startY,.5);
   const begin = performance.now();
+  const animationTempo = .85;
   function choreograph(now) {
     const elapsed = now-begin;
+    // Preserve the timing of the centered star sequence.
+    const sequenceElapsed = 900 + Math.max(0, elapsed-900)*animationTempo;
     const cx = innerWidth/2, cy = innerHeight/2;
-    if(elapsed < 700) {
-      // Let the loading bar visibly reach its final value first.
-      place(startX,startY,.5);
-    } else if(elapsed < 2500) {
-      const p = ease(Math.min(1,(elapsed-700)/1800));
-      place(startX+(cx-startX)*p,startY+(cy-startY)*p-Math.sin(p*Math.PI)*55,.5+p*1.15,-36*(1-p));
-    } else if(elapsed < 3200) {
-      place(cx,cy,1.65);
+    if (elapsed < 900) {
+      const t = Math.min(1, elapsed / 900);
+      const p = t*t*(3-2*t);
+      wanted.style.left = `${startX+(cx-startX)*p}px`;
+      wanted.style.top = `${startY+(cy-startY)*p}px`;
+    } else if (sequenceElapsed < 2450) {
+      wanted.style.left = `${cx}px`;
+      wanted.style.top = `${cy}px`;
+    } else if (sequenceElapsed < 2900) {
+      wanted.classList.remove("is-lit");
+    } else if (sequenceElapsed < 3150) {
+      wanted.classList.add("is-merging");
+    } else if (sequenceElapsed < 3275) {
+      wanted.hidden = true;
+      star.removeAttribute("hidden");
+      place(cx,cy,starRadius/30);
     } else {
-      const p = Math.min(1,(elapsed-3200)/1700);
-      const radius = 49.5+(Math.hypot(innerWidth,innerHeight)/.8-49.5)*ease(p);
+      // The merged star becomes a luminous window into the report.
+      const p = Math.min(1,(sequenceElapsed-3275)/300);
+      const radius = starRadius+(Math.hypot(innerWidth,innerHeight)/.8-starRadius)*p**3;
       const rect = app.getBoundingClientRect();
       app.style.clipPath = `polygon(${points.map(([x,y])=>`${cx-rect.left+x*radius}px ${cy-rect.top+y*radius}px`).join(",")})`;
       app.classList.add("star-revealing", "show");
@@ -212,8 +242,10 @@ function endIntro(force = false) {
   requestAnimationFrame(choreograph);
 }
 function runIntro() {
+  if (starOpening) return;
   introDone = false;
   introElapsed = false;
+  $("#wantedStars").hidden = false;
   $("#intro").style.transition = "";
   startArtwork();
   document.body.classList.add("booting");
@@ -243,22 +275,12 @@ $("#bootRetry").addEventListener("click", () => {
    3. NATIVE SCROLLING REPORTS
    Prepare all local D3 pages before leaving the artwork intro.
    ===================================================================== */
-// Set this to a local audio file to use the original menu sample instead.
-const TAB_SOUND_URL = null;
-let menuAudioContext = null;
-const menuSample = TAB_SOUND_URL ? new Audio(TAB_SOUND_URL) : null;
-if (menuSample) menuSample.volume = .3;
 async function playTabSound() {
+  if (document.hidden) return;
   try {
-    if (menuSample) {
-      menuSample.currentTime = 0;
-      await menuSample.play();
-      return;
-    }
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
-    menuAudioContext ||= new AudioContextClass();
+    const menuAudioContext = getSoundContext();
     if (menuAudioContext.state === "suspended") await menuAudioContext.resume();
+    if (document.hidden) return;
     const now = menuAudioContext.currentTime;
     const oscillator = menuAudioContext.createOscillator();
     const gain = menuAudioContext.createGain();
