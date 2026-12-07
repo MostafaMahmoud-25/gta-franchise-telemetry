@@ -17,8 +17,8 @@ const CONFIG = {
   ],
 
   introMs: 5200,        // how long the boot intro plays before auto-continuing
-  minCoverMs: 1200,     // minimum time the loading bar covers the report
-  settleAfterLoadMs: 500, // extra wait AFTER Power BI reports "loaded", so its logo splash is hidden
+  minCoverMs: 3500,     // minimum time the loading bar covers the report
+  settleAfterLoadMs: 2200, // extra wait AFTER Power BI reports "loaded", so its logo splash is hidden
   failAfterMs: 25000,   // stop waiting for the report after this long
 
   // When a page finishes loading, the report "fills up" from bottom to top with a glowing sweep line.
@@ -36,12 +36,13 @@ const CONFIG = {
   edgeCoverPx: 0,
 
   // Power BI's "Publish to web" has TWO strips at the bottom:
-  //   1) a zoom row (zoom slider, % and fit-to-page), kept visible, height zoomBarPx
+  //   1) a zoom row (zoom slider, % and fit-to-page), cropped when hideZoomBar is true
   //   2) a footer bar (page arrows, share, social icons), cropped off, height footerPx
   // cropFooter: true = hide the footer bar (recommended, the site's tabs replace its page arrows)
   cropFooter: true,
   footerPx: 37,       // height of the footer bar. A thin light line at the very bottom? raise it by 1-2
-  zoomBarPx: 22,      // height of the zoom row that stays visible. Zoom row looks cut off? lower footerPx by 1-2
+  hideZoomBar: true,  // hide the white zoom controls for a continuous dark canvas
+  zoomBarPx: 24,      // zoom row height, including its thin border
   fitExtraPx: 0,
 };
 
@@ -130,153 +131,262 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
    2. BOOT INTRO
    ===================================================================== */
 const params = new URLSearchParams(location.search);
-let introDone = false;
-function endIntro() {
+let introDone = false, introElapsed = false, gateTimer = null;
+let artworkTimer = null, artworkGeneration = 0;
+const artworkSlides = [...document.querySelectorAll(".intro-slide")];
+function stopArtwork() {
+  clearInterval(artworkTimer);
+  artworkTimer = null;
+  artworkGeneration++;
+}
+function startArtwork() {
+  stopArtwork();
+  let active = 0;
+  const generation = artworkGeneration;
+  artworkSlides.forEach((slide, i) => slide.classList.toggle("is-active", i === 0));
+  if (reduceMotion) return;
+  artworkTimer = setInterval(async () => {
+    if (document.hidden) return;
+    const next = (active + 1) % artworkSlides.length;
+    try { await artworkSlides[next].decode(); } catch { return; }
+    if (generation !== artworkGeneration || introDone) return;
+    artworkSlides[active].classList.remove("is-active");
+    artworkSlides[next].classList.add("is-active");
+    active = next;
+  }, 4500);
+}
+const introStatus = $(".i-load > span");
+introStatus.setAttribute("role", "status");
+function updateBoot() {
+  const ready = sections.filter(s => s.frame.classList.contains("ready")).length;
+  $("#introBar").style.width = `${ready / sections.length * 100}%`;
+  introStatus.textContent = `PREPARING REPORTS — ${ready} / ${sections.length}`;
+  if (ready === sections.length && introElapsed) endIntro();
+}
+function endIntro(force = false) {
   if (introDone) return;
+  if (!force && !sections.every(s => s.frame.classList.contains("ready"))) return;
   introDone = true;
+  stopArtwork();
+  clearTimeout(gateTimer);
   $("#intro").classList.add("hide");
   $("#app").classList.add("show");
+  document.body.classList.remove("booting");
   startReport();
 }
 function runIntro() {
   introDone = false;
-  const intro = $("#intro"), bar = $("#introBar");
-  intro.classList.remove("hide");
+  introElapsed = false;
+  startArtwork();
+  document.body.classList.add("booting");
+  $("#intro").classList.remove("hide");
   $("#app").classList.remove("show");
-  const dur = reduceMotion ? 600 : CONFIG.introMs;
-  const t0 = performance.now();
-  (function tick(now) {
+  $("#skip").hidden = true;
+  $("#bootRetry").hidden = true;
+  sections.forEach(s => s.load());
+  updateBoot();
+  setTimeout(() => { introElapsed = true; updateBoot(); }, params.has("nointro") || reduceMotion ? 0 : CONFIG.introMs);
+  clearTimeout(gateTimer);
+  gateTimer = setTimeout(() => {
     if (introDone) return;
-    const p = Math.min(1, (now - t0) / dur);
-    bar.style.width = (p * 100) + "%";
-    if (p < 1) requestAnimationFrame(tick); else endIntro();
-  })(t0);
+    introStatus.textContent = "Some reports are taking longer than expected";
+    $("#skip").hidden = false;
+    $("#bootRetry").hidden = false;
+  }, CONFIG.failAfterMs + CONFIG.settleAfterLoadMs);
 }
-["click", "keydown"].forEach(ev => $("#intro").addEventListener(ev, endIntro));
-addEventListener("keydown", e => { if (!introDone) endIntro(); });
+$("#skip").textContent = "Continue with available reports";
+$("#skip").addEventListener("click", () => endIntro(true));
+$("#bootRetry").addEventListener("click", () => {
+  sections.filter(s => !s.frame.classList.contains("ready")).forEach(s => s.load(true));
+  runIntro();
+});
 
 /* =====================================================================
-   3. REPORT + PAGE SWITCHING (with bar-fill transition)
+   3. SCROLLING REPORTS
+   Keep each report mounted so returning to a section preserves its filters.
    ===================================================================== */
-const iframe = $("#report"), frameEl = $("#frame"), tabsEl = $("#tabs");
-if (CONFIG.revealEffect) {
-  frameEl.classList.add("fx");
-  const sweep = document.createElement("div");
-  sweep.className = "sweep";
-  frameEl.appendChild(sweep);
-}
-const coverBar = $("#coverBar"), progTop = $("#progTop"), coverLabel = $("#coverLabel");
-let current = -1, token = 0, started = false;
-
-// build tabs
-CONFIG.pages.forEach((p, i) => {
-  const b = document.createElement("button");
-  b.className = "tab"; b.type = "button"; b.dataset.i = i;
-  b.innerHTML = `<span>${p.label}</span><span class="fill"></span>`;
-  b.addEventListener("click", () => goTo(i));
-  tabsEl.appendChild(b);
-});
-const tabs = [...tabsEl.children];
-
-function pageUrl(i) {
-  return CONFIG.reportUrl + (CONFIG.reportUrl.includes("?") ? "&" : "?") + "pageName=" + CONFIG.pages[i].id;
-}
-function setProgress(p, i) {
-  const v = Math.max(0, Math.min(100, p)) + "%";
-  coverBar.style.width = v; progTop.style.width = v;
-  const fill = tabs[i].querySelector(".fill");
-  if (fill) fill.style.width = v;
-}
-function markActive(i) {
-  tabs.forEach((t, k) => {
-    t.classList.toggle("active", k === i);
-    if (k !== i) t.querySelector(".fill").style.width = "0%";
-  });
-  tabs[i].scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
-}
-
-function goTo(i, opts = {}) {
-  if (i < 0 || i >= CONFIG.pages.length) return;
-  if (i === current && !opts.force) return;
-  current = i;
-  const my = ++token;
-  markActive(i);
-  coverLabel.textContent = "LOADING  \u2014  " + CONFIG.pages[i].label.toUpperCase();
-  frameEl.classList.remove("ready");
-  progTop.style.opacity = 1;
-  setProgress(0, i);
-  history.replaceState(null, "", "#" + CONFIG.pages[i].key);
-
-  let loaded = false, loadedAt = 0, cur = 0;
-  const t0 = performance.now();
-  const done = () => { loaded = true; loadedAt = performance.now(); };
-  iframe.addEventListener("load", done, { once: true });
-  iframe.src = pageUrl(i);
-
-  (function tick(now) {
-    if (my !== token) return;                       // a newer page switch took over
-    const t = now - t0;
-    const ready = loaded && t >= CONFIG.minCoverMs && (now - loadedAt) >= CONFIG.settleAfterLoadMs;
-    const timedOut = t > CONFIG.failAfterMs;
-    const target = (ready || timedOut) ? 100 : Math.min(90, 90 * (1 - Math.exp(-t / 1100)));
-    cur += (target - cur) * (target === 100 ? .14 : .06) + (target === 100 ? .4 : 0);
-    if (cur > target) cur = target;
-    setProgress(cur, i);
-    if (cur >= 99.5 && target === 100) {
-      setProgress(100, i);
-      frameEl.classList.add("ready");
-      setTimeout(() => { if (my === token) progTop.style.opacity = 0; }, 500);
+// Set this to a local audio file to use the original menu sample instead.
+const TAB_SOUND_URL = null;
+let menuAudioContext = null;
+const menuSample = TAB_SOUND_URL ? new Audio(TAB_SOUND_URL) : null;
+if (menuSample) menuSample.volume = .3;
+async function playTabSound() {
+  try {
+    if (menuSample) {
+      menuSample.currentTime = 0;
+      await menuSample.play();
       return;
     }
-    requestAnimationFrame(tick);
-  })(t0);
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    menuAudioContext ||= new AudioContextClass();
+    if (menuAudioContext.state === "suspended") await menuAudioContext.resume();
+    const now = menuAudioContext.currentTime;
+    const oscillator = menuAudioContext.createOscillator();
+    const gain = menuAudioContext.createGain();
+    const filter = menuAudioContext.createBiquadFilter();
+    // A short, descending electronic menu click inspired by the game's UI.
+    oscillator.type = "triangle";
+    oscillator.frequency.setValueAtTime(880, now);
+    oscillator.frequency.exponentialRampToValueAtTime(440, now + .085);
+    filter.type = "lowpass";
+    filter.frequency.value = 2400;
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(.14, now + .004);
+    gain.gain.exponentialRampToValueAtTime(.001, now + .11);
+    oscillator.connect(filter);
+    filter.connect(gain);
+    gain.connect(menuAudioContext.destination);
+    oscillator.onended = () => { oscillator.disconnect(); filter.disconnect(); gain.disconnect(); };
+    oscillator.start(now);
+    oscillator.stop(now + .12);
+  } catch {
+    // Audio restrictions must never interrupt navigation.
+  }
 }
+const stage = $("#stage"), tabsEl = $("#tabs");
+let current = 0, started = false;
+const sections = CONFIG.pages.map((page, i) => {
+  const section = document.createElement("section");
+  section.className = "report-section";
+  section.id = page.key;
+  section.setAttribute("aria-labelledby", `${page.key}-heading`);
+  section.innerHTML = `
+    <header class="section-heading">
+      <span class="section-number">${String(i + 1).padStart(2, "0")} / 06</span>
+      <h1 id="${page.key}-heading">${page.label}</h1>
+      <a class="section-next" href="#${CONFIG.pages[i + 1]?.key || CONFIG.pages[0].key}">${i < CONFIG.pages.length - 1 ? "Next section ↓" : "Back to overview ↑"}</a>
+    </header>
+    <div class="frame" aria-busy="true">
+      <iframe title="${page.label} — GTA Franchise Analytics (Power BI)" allowfullscreen></iframe>
+      <div class="cover">
+        <div class="data-skeleton" aria-hidden="true">
+          <div class="skeleton-metrics"><i></i><i></i><i></i></div>
+          <div class="skeleton-chart"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="skeleton-scan"></div>
+        </div>
+        <div class="cover-label" role="status">Preparing ${page.label}</div>
+        <div class="cover-hint">Your interactive report will appear here.</div>
+        <button class="retry" type="button" hidden>Retry report</button>
+      </div>
+    </div>`;
+  stage.appendChild(section);
+  const tab = document.createElement("a");
+  tab.className = "tab";
+  tab.href = `#${page.key}`;
+  tab.textContent = page.label;
+  tab.addEventListener("click", playTabSound);
+  tabsEl.appendChild(tab);
+  const frame = section.querySelector(".frame");
+  const iframe = section.querySelector("iframe");
+  const label = section.querySelector(".cover-label");
+  const retry = section.querySelector(".retry");
+  const state = { section, frame, iframe, tab, loaded: false, timer: null, revealTimer: null, generation: 0 };
+  state.load = (force = false) => {
+    if (state.loaded && !force) return;
+    state.loaded = true;
+    clearTimeout(state.timer);
+    clearTimeout(state.revealTimer);
+    const generation = ++state.generation;
+    const began = performance.now();
+    frame.classList.remove("ready", "load-delayed");
+    frame.setAttribute("aria-busy", "true");
+    retry.hidden = true;
+    label.textContent = `Loading ${page.label}`;
+    iframe.onload = () => {
+      if (generation !== state.generation) return;
+      clearTimeout(state.timer);
+      // Publish-to-web exposes no chart-rendered event. Keep the custom
+      // animation over the embed while its client initializes after load.
+      state.revealTimer = setTimeout(() => {
+        if (generation !== state.generation) return;
+        frame.classList.add("ready");
+        frame.classList.remove("load-delayed");
+        frame.setAttribute("aria-busy", "false");
+        if (!introDone) updateBoot();
+      }, Math.max(CONFIG.minCoverMs - (performance.now() - began), CONFIG.settleAfterLoadMs));
+    };
+    iframe.src = CONFIG.reportUrl + "&pageName=" + encodeURIComponent(page.id);
+    state.timer = setTimeout(() => {
+      frame.classList.add("load-delayed");
+      frame.setAttribute("aria-busy", "false");
+      label.textContent = "Taking longer than expected";
+      retry.hidden = false;
+    }, CONFIG.failAfterMs);
+  };
+  retry.addEventListener("click", () => state.load(true));
+  return state;
+});
 
+function markActive(i) {
+  current = i;
+  sections.forEach((state, k) => {
+    state.tab.classList.toggle("active", k === i);
+    if (k === i) state.tab.setAttribute("aria-current", "location");
+    else state.tab.removeAttribute("aria-current");
+  });
+  const tab = sections[i].tab;
+  tabsEl.scrollTo({ left: tab.offsetLeft - tabsEl.offsetLeft - (tabsEl.clientWidth - tab.clientWidth) / 2, behavior: reduceMotion ? "instant" : "smooth" });
+  $("#btnOpen").href = CONFIG.reportUrl + "&pageName=" + CONFIG.pages[i].id;
+}
+function goTo(i) {
+  if (!sections[i]) return;
+  sections[i].load();
+  sections[i].section.scrollIntoView({ behavior: reduceMotion ? "instant" : "smooth", block: "start" });
+}
 function startReport() {
   if (started) return;
   started = true;
-  const hash = location.hash.replace("#", "");
-  const i = Math.max(0, CONFIG.pages.findIndex(p => p.key === hash));
-  goTo(i, { force: true });
+  const index = Math.max(0, CONFIG.pages.findIndex(p => p.key === location.hash.slice(1)));
+  markActive(index);
+  sections[index].load();
+  if (index > 0) requestAnimationFrame(() => goTo(index));
+  if ("IntersectionObserver" in window) {
+    const reveal = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in-view");
+          reveal.unobserve(entry.target);
+        }
+      });
+    }, { threshold: .08 });
+    sections.forEach(s => { s.section.classList.add("scroll-reveal"); reveal.observe(s.section); });
+  }
+  let scheduled = false;
+  const update = () => {
+    scheduled = false;
+    const line = $(".top").getBoundingClientRect().bottom + innerHeight * .25;
+    let active = 0;
+    sections.forEach((s, i) => { if (s.section.getBoundingClientRect().top <= line) active = i; });
+    if (active !== current) markActive(active);
+  };
+  const queue = () => { if (!scheduled) { scheduled = true; requestAnimationFrame(update); } };
+  addEventListener("scroll", queue, { passive: true });
+  $("#theater").addEventListener("scroll", queue, { passive: true });
+  addEventListener("resize", queue);
 }
-
-/* ---------- controls ---------- */
-addEventListener("keydown", e => {
-  if (!introDone) return;
-  if (e.key === "ArrowRight") goTo(Math.min(CONFIG.pages.length - 1, current + 1));
-  if (e.key === "ArrowLeft")  goTo(Math.max(0, current - 1));
-});
 addEventListener("hashchange", () => {
-  const i = CONFIG.pages.findIndex(p => p.key === location.hash.replace("#", ""));
+  const i = CONFIG.pages.findIndex(p => p.key === location.hash.slice(1));
   if (introDone && i >= 0) goTo(i);
+});
+addEventListener("keydown", e => {
+  if (!introDone || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable) return;
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+    e.preventDefault();
+    const i = Math.max(0, Math.min(sections.length - 1, current + (e.key === "ArrowRight" ? 1 : -1)));
+    location.hash = CONFIG.pages[i].key;
+  }
 });
 $("#btnFull").addEventListener("click", () => {
   const el = $("#theater");
   if (document.fullscreenElement) document.exitFullscreen();
   else if (el.requestFullscreen) el.requestFullscreen();
-  else window.open(CONFIG.reportUrl, "_blank", "noopener");
+  else window.open($("#btnOpen").href, "_blank", "noopener");
 });
-$("#btnOpen").href = CONFIG.reportUrl;
 $("#btnReplay").addEventListener("click", runIntro);
-
 document.documentElement.style.setProperty("--edge", (CONFIG.edgeCoverPx || 0) + "px");
-// auto-fit: scale the iframe so the report page fills the frame (hides Power BI's side margins + footer sliver)
-function fitReport() {
-  if (!CONFIG.autoFit) return;
-  const W = iframe.offsetWidth;
-  if (!W) return;
-  const s = W / (W - 2 * CONFIG.pageMarginPx);
-  iframe.style.transformOrigin = "50% 0";
-  iframe.style.transform = "scale(" + s.toFixed(5) + ")";
-}
-if (window.ResizeObserver) new ResizeObserver(fitReport).observe(frameEl);
-addEventListener("resize", fitReport);
-fitReport();
-
-// crop Power BI's footer bar
-document.documentElement.style.setProperty("--cropx", CONFIG.cropFooter ? (CONFIG.footerPx + CONFIG.fitExtraPx) + "px" : (CONFIG.fitExtraPx) + "px");
-document.documentElement.style.setProperty("--foot", ((CONFIG.cropFooter ? 0 : CONFIG.footerPx) + CONFIG.zoomBarPx) + "px");
+document.documentElement.style.setProperty("--cropx", ((CONFIG.cropFooter ? CONFIG.footerPx : 0) + (CONFIG.hideZoomBar ? CONFIG.zoomBarPx : 0) + CONFIG.fitExtraPx) + "px");
+document.documentElement.style.setProperty("--foot", ((CONFIG.cropFooter ? 0 : CONFIG.footerPx) + (CONFIG.hideZoomBar ? 0 : CONFIG.zoomBarPx)) + "px");
 
 /* ---------- start ---------- */
-if (params.has("nointro")) { introDone = true; $("#intro").classList.add("hide"); $("#app").classList.add("show"); startReport(); }
-else runIntro();
+runIntro();
