@@ -15,6 +15,11 @@
 
 <!-- ============ BOOT INTRO ============ -->
 <div id="intro" role="dialog" aria-label="Intro">
+  <div class="intro-art" aria-hidden="true">
+    <img class="intro-slide is-active" src="assets/loading/Jason_Lucia_Rooftop_landscape.jpg" alt="" fetchpriority="high" decoding="async">
+    <img class="intro-slide" src="assets/loading/Jason_and_Lucia_02_landscape.jpg" alt="" decoding="async">
+    <img class="intro-slide" src="assets/loading/Jason_and_Lucia_Beach_landscape.jpg" alt="" decoding="async">
+  </div>
   <div class="i-glow"></div>
   <div class="i-inner">
     <div class="i-kicker">A DATA ANALYSIS PROJECT</div>
@@ -23,6 +28,7 @@
     <div class="i-years">1997 &nbsp;&mdash;&nbsp; 2026</div>
   </div>
   <div class="i-load"><span>LOADING DASHBOARD</span><div class="i-bar"><i id="introBar"></i></div></div>
+  <button id="bootRetry" class="boot-retry" type="button" hidden>Retry pending reports</button>
   <button id="skip" class="i-skip" type="button">Click anywhere or press any key to skip</button>
   <div class="i-legal">Fan-made portfolio project. Not affiliated with Rockstar Games or Take-Two Interactive.</div>
 </div>
@@ -44,15 +50,7 @@
   </header>
 
   <main class="stage" id="stage">
-    <div class="frame" id="frame">
-      <div class="progress-top" id="progTop"></div>
-      <iframe id="report" title="GTA Sales Analysis (Power BI)" allowfullscreen loading="eager"></iframe>
-      <div class="cover" id="cover">
-        <div class="cover-label" id="coverLabel">LOADING</div>
-        <div class="bar"><i id="coverBar"></i></div>
-        <div class="cover-hint">If nothing appears after a while, use <b>Open report</b> above.</div>
-      </div>
-    </div>
+    <div class="scroll-intro"><span>THE FRANCHISE, IN NUMBERS</span><p>Six perspectives. One story.</p><div>Scroll to explore the data ↓</div></div>
   </main>
   </div>
 
@@ -61,7 +59,7 @@
       Built by <b>Mostafa Mahmoud</b> with Power BI &middot;
       <a href="https://github.com/MostafaMahmoud-25/gta-franchise-telemetry" target="_blank" rel="noopener">Source on GitHub</a>
     </div>
-    <div class="legal" style="margin-bottom:8px">Tip: use the &larr; &rarr; keys to switch pages, and click inside the report to filter and cross-highlight.</div>
+    <div class="legal" style="margin-bottom:8px">Scroll to explore, use the navigation to jump between sections, and click inside the report to filter and cross-highlight.</div>
     <div class="legal">Fan-made, for portfolio purposes. Not affiliated with or endorsed by Rockstar Games or Take-Two Interactive. Grand Theft Auto is a trademark of Take-Two Interactive Software, Inc.</div>
   </footer>
 </div>
