@@ -5,7 +5,7 @@ Official Take-Two figures are kept separate from tracker estimates throughout.
 
 **[View the live dashboard](https://mostafamahmoud-25.github.io/gta-franchise-telemetry/)** &nbsp;|&nbsp; [PDF export](powerbi/GTA_Sales_Analysis.pdf) &nbsp;|&nbsp; [Power BI file (.pbix)](powerbi/GTA_Sales_Analysis.pbix)
 
-Built by **Mostafa Mahmoud**
+Built by **Mostafa Mahmoud** and **Mark Abdou** with D3.js and Power BI
 
 ---
 
@@ -21,7 +21,7 @@ The report has six pages:
 | GTA VI Launch | Official disclosures vs Alinea Analytics / Sensor Tower launch trackers |
 | About & Methodology | Sources, scope boundaries, model architecture and disclaimers |
 
-The website wraps the published Power BI report with a boot intro, a live animated background and animated page transitions. Use the tabs or the left and right arrow keys to move between pages.
+The website recreates the report with native D3 charts, KPI cards, filters, and a sortable title ledger. It reads bundled copies of the original CSVs and keeps the Power BI report as a reference link. Character artwork cycles while all six local pages prepare; individual cards reveal as you scroll. Use the tabs or arrow keys to jump between sections.
 
 ## Data and methodology
 - **Official** = Take-Two Interactive filings, earnings calls and press releases.
@@ -36,22 +36,23 @@ A star schema: `dim_title`, `dim_platform` and `dim_region` feed `fact_title_uni
 
 ## Repository structure
 ```
-index.html     website (intro, animated background, report embed)
-assets/        style.css and main.js (report link and page IDs are at the top of main.js)
+index.html     website (artwork intro, navigation, native D3 reports)
+assets/        native charts, data bundle, D3 vendor files, styles and artwork
 powerbi/       Power BI report (.pbix) and PDF export
 data/          clean CSV tables used by the model
 docs/          project handoff notes
 ```
 
 ## Run locally
-Open `index.html` in a browser, or use the VS Code Live Server extension. Add `?nointro` to the URL to skip the intro.
+Open `index.html` in a browser, or use the VS Code Live Server extension. Add `?nointro` to the URL to skip the cinematic delay while still preparing all charts.
 
 ## Updating
-1. Update the CSVs in `data/`, refresh the `.pbix` in Power BI Desktop and republish.
-2. If you create a new "Publish to web" link, replace `reportUrl` at the top of `assets/main.js`.
-3. Commit and push. GitHub Pages redeploys automatically.
+1. Edit the CSVs in `data/` (and refresh the PBIX separately if you maintain the original report).
+2. Run `python scripts/build_report_data.py` to rebuild the browser data bundle.
+3. Run `python tests/test_native_report.py` with Playwright/Chromium installed.
+4. Review the website locally and push your changes when ready.
 
-> The embedded report relies on a Power BI "Publish to web" link. If the account behind it is closed or the link is removed, the embed will stop working. The `.pbix` and PDF in this repository keep the project usable.
+The website no longer needs a Power BI account or network requests to load its data. See [migration notes](docs/d3-migration.md) for visual mapping, retained source inconsistencies, and fidelity limits.
 
 ## Disclaimer
-Fan-made portfolio project for educational purposes. Not affiliated with or endorsed by Rockstar Games or Take-Two Interactive. Grand Theft Auto is a trademark of Take-Two Interactive Software, Inc. The intro is an original design and does not use any official logos.
+Fan-made portfolio project for educational purposes. Not affiliated with or endorsed by Rockstar Games or Take-Two Interactive. Grand Theft Auto is a trademark of Take-Two Interactive Software, Inc. The loading-screen layout is an original design; its supplied character artwork belongs to its respective rights holders.

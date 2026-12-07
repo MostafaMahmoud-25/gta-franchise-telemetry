@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GTA Franchise Analytics | Power BI Portfolio Project</title>
-<meta name="description" content="Interactive Power BI analysis of Grand Theft Auto sales, from GTA (1997) to the GTA VI launch (Nov 2026). Official Take-Two figures vs tracker estimates.">
+<title>GTA Franchise Analytics | D3 Portfolio Project</title>
+<meta name="description" content="Interactive GTA sales analysis of Grand Theft Auto sales, from GTA (1997) to the GTA VI launch (Nov 2026). Official Take-Two figures vs tracker estimates.">
 <meta property="og:title" content="GTA Franchise Analytics">
-<meta property="og:description" content="Interactive Power BI dashboard: GTA sales from 1997 to the GTA VI launch.">
+<meta property="og:description" content="Interactive D3 dashboard: GTA sales from 1997 to the GTA VI launch.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌴</text></svg>">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -27,11 +27,13 @@
     <div class="i-title2">FRANCHISE<br>ANALYTICS</div>
     <div class="i-years">1997 &nbsp;&mdash;&nbsp; 2026</div>
   </div>
-  <div class="i-load"><span>LOADING DASHBOARD</span><div class="i-bar"><i id="introBar"></i></div></div>
+  <div class="i-load"><span>LOADING DASHBOARD</span><div class="i-progress-row"><div class="i-bar"><i id="introBar"></i></div><svg id="loadingStar" class="loading-star" viewBox="-32 -32 64 64" aria-hidden="true"><path d="M0 -30 7.6 -10.4 28.5 -9.3 12.3 4 17.6 24.3 0 12.9 -17.6 24.3 -12.3 4 -28.5 -9.3 -7.6 -10.4Z"/></svg></div></div>
   <button id="bootRetry" class="boot-retry" type="button" hidden>Retry pending reports</button>
   <button id="skip" class="i-skip" type="button">Click anywhere or press any key to skip</button>
   <div class="i-legal">Fan-made portfolio project. Not affiliated with Rockstar Games or Take-Two Interactive.</div>
 </div>
+
+<svg id="travelStar" class="travel-star" viewBox="-32 -32 64 64" aria-hidden="true" hidden><polygon id="travelStarShape" vector-effect="non-scaling-stroke"/></svg>
 
 <!-- ============ APP ============ -->
 <div class="app" id="app">
@@ -56,14 +58,17 @@
 
   <footer class="foot">
     <div>
-      Built by <b>Mostafa Mahmoud</b> with Power BI &middot;
+      Built by <b>Mostafa Mahmoud</b> &amp; <b>Mark Abdou</b> with D3.js &amp; Power BI &middot;
       <a href="https://github.com/MostafaMahmoud-25/gta-franchise-telemetry" target="_blank" rel="noopener">Source on GitHub</a>
     </div>
-    <div class="legal" style="margin-bottom:8px">Scroll to explore, use the navigation to jump between sections, and click inside the report to filter and cross-highlight.</div>
+    <div class="legal" style="margin-bottom:8px">Scroll to explore, use the navigation to jump between sections, and select chart marks to filter or highlight the data.</div>
     <div class="legal">Fan-made, for portfolio purposes. Not affiliated with or endorsed by Rockstar Games or Take-Two Interactive. Grand Theft Auto is a trademark of Take-Two Interactive Software, Inc.</div>
   </footer>
 </div>
 
+<script src="assets/vendor/d3.v7.min.js"></script>
+<script src="assets/report-data.js"></script>
+<script src="assets/charts.js"></script>
 <script src="assets/main.js"></script>
 </body>
 </html>

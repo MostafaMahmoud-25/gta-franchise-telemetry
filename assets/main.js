@@ -1,6 +1,6 @@
 /* =====================================================================
-   GTA Franchise Analytics - site script
-   EDIT THE CONFIG BELOW if your report link or pages change.
+   GTA Franchise Analytics - navigation, artwork intro and native report boot.
+   The original Power BI link is retained as a reference-only Open report link.
    ===================================================================== */
 const CONFIG = {
   // Your Publish-to-web link (the src of the iframe code Power BI gave you)
@@ -16,34 +16,10 @@ const CONFIG = {
     { key: "about",    label: "About & Methodology", id: "d3c7459ae203f5ce9410" }
   ],
 
-  introMs: 5200,        // how long the boot intro plays before auto-continuing
-  minCoverMs: 3500,     // minimum time the loading bar covers the report
-  settleAfterLoadMs: 2200, // extra wait AFTER Power BI reports "loaded", so its logo splash is hidden
-  failAfterMs: 25000,   // stop waiting for the report after this long
+  introMs: 5200,
+  failAfterMs: 25000,
+  settleAfterLoadMs: 0,
 
-  // When a page finishes loading, the report "fills up" from bottom to top with a glowing sweep line.
-  revealEffect: true,
-
-
-  // Power BI leaves a small fixed margin around the page when it fits it into the embed, which shows as
-  // light borders. autoFit scales the report up slightly so the page fills the frame exactly.
-  // If light borders remain, raise pageMarginPx (12, 13). If the report's edges look clipped, lower it (9, 10).
-  autoFit: false,
-  pageMarginPx: 11,
-
-  // Dark strips (in px) laid over the left and right edges of the report to hide thin light
-  // lines. Raise it (6, 8) if lines remain, set 0 to turn off. Power BI wallpaper colour is the proper fix.
-  edgeCoverPx: 0,
-
-  // Power BI's "Publish to web" has TWO strips at the bottom:
-  //   1) a zoom row (zoom slider, % and fit-to-page), cropped when hideZoomBar is true
-  //   2) a footer bar (page arrows, share, social icons), cropped off, height footerPx
-  // cropFooter: true = hide the footer bar (recommended, the site's tabs replace its page arrows)
-  cropFooter: true,
-  footerPx: 37,       // height of the footer bar. A thin light line at the very bottom? raise it by 1-2
-  hideZoomBar: true,  // hide the white zoom controls for a continuous dark canvas
-  zoomBarPx: 24,      // zoom row height, including its thin border
-  fitExtraPx: 0,
 };
 
 const $ = s => document.querySelector(s);
@@ -131,7 +107,7 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
    2. BOOT INTRO
    ===================================================================== */
 const params = new URLSearchParams(location.search);
-let introDone = false, introElapsed = false, gateTimer = null;
+let introDone = false, introElapsed = false, gateTimer = null, starOpening = false;
 let artworkTimer = null, artworkGeneration = 0;
 const artworkSlides = [...document.querySelectorAll(".intro-slide")];
 function stopArtwork() {
@@ -164,19 +140,81 @@ function updateBoot() {
   if (ready === sections.length && introElapsed) endIntro();
 }
 function endIntro(force = false) {
-  if (introDone) return;
+  if (introDone || starOpening) return;
   if (!force && !sections.every(s => s.frame.classList.contains("ready"))) return;
-  introDone = true;
+  starOpening = true;
   stopArtwork();
   clearTimeout(gateTimer);
-  $("#intro").classList.add("hide");
-  $("#app").classList.add("show");
-  document.body.classList.remove("booting");
-  startReport();
+  const app = $("#app"), intro = $("#intro"), star = $("#travelStar"), anchor = $("#loadingStar");
+  const finish = () => {
+    intro.style.transition = "none";
+    intro.classList.add("hide");
+    app.classList.add("show");
+    app.classList.remove("star-revealing");
+    app.style.clipPath = "";
+    app.inert = false;
+    intro.inert = false;
+    star.setAttribute("hidden", "");
+    intro.classList.remove("star-flight");
+    anchor.style.opacity = "";
+    document.body.classList.remove("booting");
+    starOpening = false;
+    introDone = true;
+    startReport();
+  };
+  if (reduceMotion || !CSS.supports("clip-path", "polygon(0px 0px, 1px 0px, 0px 1px)")) { finish(); return; }
+  const points = Array.from({length:10}, (_,i) => {
+    const angle = -Math.PI / 2 + i * Math.PI / 5;
+    const radius = i % 2 ? .43 : 1;
+    return [Math.cos(angle)*radius, Math.sin(angle)*radius];
+  });
+  const shape = $("#travelStarShape");
+  shape.setAttribute("points",points.map(([x,y])=>`${x*30},${y*30}`).join(" "));
+  const origin = anchor.getBoundingClientRect();
+  star.removeAttribute("hidden");
+  intro.classList.add("star-flight");
+  star.classList.remove("is-opening");
+  anchor.style.opacity = "0";
+  app.inert = true;
+  intro.inert = true;
+  const ease = p => p < .5 ? 4*p**3 : 1-(-2*p+2)**3/2;
+  const place = (x,y,scale=1,rotation=0) => {
+    star.style.left = `${x}px`;
+    star.style.top = `${y}px`;
+    star.style.transform = `translate(-50%,-50%) rotate(${rotation}deg) scale(${scale})`;
+  };
+  const startX = origin.left+origin.width/2, startY = origin.top+origin.height/2;
+  place(startX,startY,.5);
+  const begin = performance.now();
+  function choreograph(now) {
+    const elapsed = now-begin;
+    const cx = innerWidth/2, cy = innerHeight/2;
+    if(elapsed < 700) {
+      // Let the loading bar visibly reach its final value first.
+      place(startX,startY,.5);
+    } else if(elapsed < 2500) {
+      const p = ease(Math.min(1,(elapsed-700)/1800));
+      place(startX+(cx-startX)*p,startY+(cy-startY)*p-Math.sin(p*Math.PI)*55,.5+p*1.15,-36*(1-p));
+    } else if(elapsed < 3200) {
+      place(cx,cy,1.65);
+    } else {
+      const p = Math.min(1,(elapsed-3200)/1700);
+      const radius = 49.5+(Math.hypot(innerWidth,innerHeight)/.8-49.5)*ease(p);
+      const rect = app.getBoundingClientRect();
+      app.style.clipPath = `polygon(${points.map(([x,y])=>`${cx-rect.left+x*radius}px ${cy-rect.top+y*radius}px`).join(",")})`;
+      app.classList.add("star-revealing", "show");
+      star.classList.add("is-opening");
+      place(cx,cy,radius/30);
+      if(p===1){finish();return;}
+    }
+    requestAnimationFrame(choreograph);
+  }
+  requestAnimationFrame(choreograph);
 }
 function runIntro() {
   introDone = false;
   introElapsed = false;
+  $("#intro").style.transition = "";
   startArtwork();
   document.body.classList.add("booting");
   $("#intro").classList.remove("hide");
@@ -202,8 +240,8 @@ $("#bootRetry").addEventListener("click", () => {
 });
 
 /* =====================================================================
-   3. SCROLLING REPORTS
-   Keep each report mounted so returning to a section preserves its filters.
+   3. NATIVE SCROLLING REPORTS
+   Prepare all local D3 pages before leaving the artwork intro.
    ===================================================================== */
 // Set this to a local audio file to use the original menu sample instead.
 const TAB_SOUND_URL = null;
@@ -255,21 +293,9 @@ const sections = CONFIG.pages.map((page, i) => {
     <header class="section-heading">
       <span class="section-number">${String(i + 1).padStart(2, "0")} / 06</span>
       <h1 id="${page.key}-heading">${page.label}</h1>
-      <a class="section-next" href="#${CONFIG.pages[i + 1]?.key || CONFIG.pages[0].key}">${i < CONFIG.pages.length - 1 ? "Next section ↓" : "Back to overview ↑"}</a>
+      <a class="section-next" href="#${CONFIG.pages[i + 1]?.key || CONFIG.pages[0].key}">${i < CONFIG.pages.length - 1 ? "Next section &darr;" : "Back to overview &uarr;"}</a>
     </header>
-    <div class="frame" aria-busy="true">
-      <iframe title="${page.label} — GTA Franchise Analytics (Power BI)" allowfullscreen></iframe>
-      <div class="cover">
-        <div class="data-skeleton" aria-hidden="true">
-          <div class="skeleton-metrics"><i></i><i></i><i></i></div>
-          <div class="skeleton-chart"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="skeleton-scan"></div>
-        </div>
-        <div class="cover-label" role="status">Preparing ${page.label}</div>
-        <div class="cover-hint">Your interactive report will appear here.</div>
-        <button class="retry" type="button" hidden>Retry report</button>
-      </div>
-    </div>`;
+    <div class="report-host" aria-busy="true"></div>`;
   stage.appendChild(section);
   const tab = document.createElement("a");
   tab.className = "tab";
@@ -277,44 +303,29 @@ const sections = CONFIG.pages.map((page, i) => {
   tab.textContent = page.label;
   tab.addEventListener("click", playTabSound);
   tabsEl.appendChild(tab);
-  const frame = section.querySelector(".frame");
-  const iframe = section.querySelector("iframe");
-  const label = section.querySelector(".cover-label");
-  const retry = section.querySelector(".retry");
-  const state = { section, frame, iframe, tab, loaded: false, timer: null, revealTimer: null, generation: 0 };
+  const frame = section.querySelector(".report-host");
+  const state = { section, frame, tab, loaded: false };
   state.load = (force = false) => {
     if (state.loaded && !force) return;
     state.loaded = true;
-    clearTimeout(state.timer);
-    clearTimeout(state.revealTimer);
-    const generation = ++state.generation;
-    const began = performance.now();
-    frame.classList.remove("ready", "load-delayed");
+    frame.classList.remove("ready");
     frame.setAttribute("aria-busy", "true");
-    retry.hidden = true;
-    label.textContent = `Loading ${page.label}`;
-    iframe.onload = () => {
-      if (generation !== state.generation) return;
-      clearTimeout(state.timer);
-      // Publish-to-web exposes no chart-rendered event. Keep the custom
-      // animation over the embed while its client initializes after load.
-      state.revealTimer = setTimeout(() => {
-        if (generation !== state.generation) return;
+    // Schedule each page separately so boot progress can paint between pages.
+    setTimeout(() => {
+      try {
+        if (!window.Dashboard) throw new Error("The chart library could not be loaded. Refresh to retry.");
+        Dashboard.renderPage(i, frame);
         frame.classList.add("ready");
-        frame.classList.remove("load-delayed");
+      } catch (error) {
+        state.loaded = false;
+        frame.textContent = "Unable to prepare this report. Use Retry pending reports on the loading screen.";
+        console.error(error);
+      } finally {
         frame.setAttribute("aria-busy", "false");
         if (!introDone) updateBoot();
-      }, Math.max(CONFIG.minCoverMs - (performance.now() - began), CONFIG.settleAfterLoadMs));
-    };
-    iframe.src = CONFIG.reportUrl + "&pageName=" + encodeURIComponent(page.id);
-    state.timer = setTimeout(() => {
-      frame.classList.add("load-delayed");
-      frame.setAttribute("aria-busy", "false");
-      label.textContent = "Taking longer than expected";
-      retry.hidden = false;
-    }, CONFIG.failAfterMs);
+      }
+    }, i * 30);
   };
-  retry.addEventListener("click", () => state.load(true));
   return state;
 });
 
@@ -340,6 +351,7 @@ function startReport() {
   const index = Math.max(0, CONFIG.pages.findIndex(p => p.key === location.hash.slice(1)));
   markActive(index);
   sections[index].load();
+  window.Dashboard?.activateAnimations();
   if (index > 0) requestAnimationFrame(() => goTo(index));
   if ("IntersectionObserver" in window) {
     const reveal = new IntersectionObserver(entries => {
@@ -384,9 +396,5 @@ $("#btnFull").addEventListener("click", () => {
   else window.open($("#btnOpen").href, "_blank", "noopener");
 });
 $("#btnReplay").addEventListener("click", runIntro);
-document.documentElement.style.setProperty("--edge", (CONFIG.edgeCoverPx || 0) + "px");
-document.documentElement.style.setProperty("--cropx", ((CONFIG.cropFooter ? CONFIG.footerPx : 0) + (CONFIG.hideZoomBar ? CONFIG.zoomBarPx : 0) + CONFIG.fitExtraPx) + "px");
-document.documentElement.style.setProperty("--foot", ((CONFIG.cropFooter ? 0 : CONFIG.footerPx) + (CONFIG.hideZoomBar ? 0 : CONFIG.zoomBarPx)) + "px");
-
 /* ---------- start ---------- */
 runIntro();
