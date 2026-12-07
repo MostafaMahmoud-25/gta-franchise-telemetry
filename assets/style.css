@@ -493,4 +493,3 @@ svg [role="button"]{cursor:pointer}
 .travel-star.is-opening{stroke-width:4;filter:drop-shadow(-10px -3px 16px #ffe3ad) drop-shadow(10px 6px 20px #ff94cf)}
 @media(max-height:520px){.i-stars-slot{margin-bottom:8px}.wanted-stars{--star-size:30px}}
 @media(prefers-reduced-motion:reduce){.wanted-stars svg{transition:none}}
-
