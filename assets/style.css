@@ -249,3 +249,228 @@ body.booting{overflow:hidden}
 }
 @media(max-height:520px){#intro .i-inner{margin-top:0;transform:translateY(-35px)}#intro .i-title2{font-size:42px}#intro .i-years{margin-top:10px}#intro .i-title1{margin-top:10px}#intro .i-load{bottom:70px}#intro .i-skip{bottom:38px}#intro .i-legal{bottom:10px}#intro .boot-retry{left:auto;right:6vw;bottom:60px}}
 @media(prefers-reduced-motion:reduce){.intro-slide{transition:none;transform:none}}
+
+/* Native D3 reports: preserve the Power BI theme, reflow on small screens. */
+.report-host{padding:8px 28px 30px;font-family:"Segoe UI",Inter,system-ui,sans-serif}
+.report-title{margin:0 0 24px}
+.report-title h2{font-size:clamp(20px,2.2vw,31px);line-height:1.2;font-weight:600;letter-spacing:-.02em;margin:0 0 9px}
+.report-title p{font-size:13px;color:var(--muted);margin:0;line-height:1.5}
+.report-grid{display:grid;gap:18px;margin-top:20px;align-items:stretch}
+.overview-grid{grid-template-columns:2.12fr 1fr}
+.titles-grid{grid-template-columns:1.16fr 1fr}
+.regions-grid{grid-template-columns:1fr 1fr 1fr}
+.gtav-grid{grid-template-columns:1.95fr 1fr}
+.launch-grid{grid-template-columns:1.42fr 1fr 1fr}
+.methodology-grid{grid-template-columns:1fr 1fr}
+.viz-panel{min-width:0;background:#1a1430;border:1px solid #2e2550;border-radius:10px;padding:18px;position:relative}
+.viz-panel h3{font-size:17px;font-weight:600;line-height:1.35;margin:0 0 6px}
+.viz-subtitle{font-size:12px;line-height:1.5;color:var(--muted);margin:0 0 16px}
+.kpi-grid{display:grid;gap:15px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi-count-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.kpi{text-align:center;border-color:rgba(236,232,255,.65);border-left:4px solid var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:140px;padding:12px 10px 16px}
+.kpi h3{font-size:12px;color:var(--muted);font-weight:400}
+.kpi-value{font-size:clamp(25px,3.1vw,42px);color:var(--accent);font-weight:600;line-height:1.15;margin:9px 0 20px}
+.kpi-note{font-size:11px;line-height:1.45;margin:0}
+.chart-scroll{width:100%;overflow:auto}
+.chart-scroll svg{display:block;width:100%;height:auto;min-width:320px;overflow:visible;font-family:inherit}
+.chart-axis text,.chart-grid text{fill:var(--muted);font-size:12px}
+.chart-axis path,.chart-axis line{stroke:none}
+.chart-grid line{stroke:#2e2550;stroke-dasharray:4 5}
+.chart-grid path{stroke:none}
+.point-value,.bar-value,.column-value,.pie-value{fill:var(--text);font-size:12px}
+.stack-value{fill:#100b1b;font-size:12px}
+.donut-total{fill:var(--text);font-size:38px;font-weight:600}
+.chart-legend{display:flex;flex-wrap:wrap;gap:10px 15px;font-size:11px;margin:14px 0;color:var(--text)}
+.chart-legend span{display:flex;align-items:center;gap:5px}
+.chart-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+.chart-tooltip{position:fixed;z-index:150;max-width:min(340px,90vw);padding:11px 14px;background:#100b1b;border:1px solid var(--violet);border-radius:8px;color:var(--text);font-size:12px;line-height:1.6;box-shadow:0 8px 30px #0009;pointer-events:none;white-space:pre-line}
+.chart-tooltip[hidden]{display:none}
+svg [tabindex]{outline:none}
+svg [tabindex]:focus{stroke:#fff;stroke-width:3}
+svg [role="button"]{cursor:pointer}
+.chart-bar,.chart-column,.chart-slice{transition:opacity .2s}
+.chart-bar:hover,.chart-column:hover,.chart-slice:hover{opacity:.75}
+.scope-panel{background:transparent}
+.method-paragraph{font-size:12px;line-height:1.65;color:var(--muted);margin:20px 0}
+.title-controls{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.type-filters{display:flex;gap:7px;flex-wrap:wrap;flex:1}
+.filter-chip,.filter-reset{font-family:inherit;color:var(--text);background:#1a1430;border:1px solid #40345e;border-radius:7px;padding:10px 12px;cursor:pointer;font-size:12px}
+.filter-chip[aria-pressed="true"]{background:#44213e;border-color:var(--pink)}
+.selection-summary{background:#1a1430;padding:12px 18px;min-width:200px;border-radius:8px;text-align:center}
+.selection-summary span{display:block;font-size:10px;color:var(--muted);margin-bottom:6px}
+.selection-summary strong{font-size:15px;font-weight:600}
+.filter-reset{font-size:11px;padding:8px 12px;margin-top:8px}
+.table-scroll{overflow:auto;max-height:640px}
+.data-table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.5}
+.data-table th{position:sticky;top:0;background:#211936;text-align:left;z-index:1;border-bottom:1px solid var(--violet)}
+.data-table th,.data-table td{padding:12px 8px;border-bottom:1px solid #2e2550}
+.data-table td:not(:first-child){white-space:nowrap;text-align:right}
+.data-table tbody tr:nth-child(even){background:#211936}
+.data-table tr.selected{background:#512448}
+.sort-button,.table-select{font:inherit;text-align:left;color:inherit;border:0;background:transparent;padding:0;cursor:pointer}
+.table-select{min-width:150px}
+.regional-controls{display:grid;grid-template-columns:1.2fr 3fr;gap:18px}
+.region-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.title-select{width:100%;padding:10px;background:#1a1430;color:var(--text);border:1px solid #6d6380;font:inherit;font-size:12px;border-radius:5px;margin-top:10px}
+.method-panel{border-left:3px solid var(--accent);min-height:270px;padding:22px}
+.method-panel h3{color:var(--accent);font-size:16px}
+.method-panel ul{padding-left:17px;margin:18px 0 0}
+.method-panel li{font-size:12px;line-height:1.65;margin-bottom:13px;color:#bfb8d7}
+.method-panel strong{color:var(--text)}
+.viz-panel.will-reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .9s cubic-bezier(.22,1,.36,1)}
+.viz-panel.will-reveal.revealed{opacity:1;transform:none}
+.scroll-reveal .section-heading{opacity:1;transform:none}
+@media(min-width:1101px){.regions-grid .chart-scroll svg{min-width:0}.launch-grid .chart-scroll svg{min-width:0}}
+@media(max-width:1100px){
+ .kpi-count-5{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .overview-grid,.titles-grid,.gtav-grid{grid-template-columns:1fr 1fr}
+ .regions-grid,.launch-grid{grid-template-columns:1fr 1fr}
+ .regions-grid>:last-child,.launch-grid>:last-child{grid-column:1 / -1}
+ .regional-controls{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+ .report-host{padding:8px 12px 24px}
+ .kpi-grid,.kpi-count-5,.region-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .kpi{min-height:130px}.kpi-value{font-size:30px}.kpi h3{font-size:10px}.kpi-note{font-size:10px}
+ .report-grid{grid-template-columns:1fr;gap:14px}
+ .regions-grid>:last-child,.launch-grid>:last-child{grid-column:auto}
+ .viz-panel{padding:14px}.viz-panel h3{font-size:16px}.kpi h3{font-size:10px}
+ .chart-scroll svg{min-width:480px}.chart-scroll{scrollbar-width:thin;scrollbar-color:#675486 #1a1430}
+ .method-panel{min-height:0;padding:18px}
+ .report-title h2{font-size:22px}
+ .selection-summary{width:100%}
+ .chart-tooltip{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.viz-panel.will-reveal{opacity:1;transform:none;transition:none}}
+
+.chart-axis text,.chart-grid text,.point-value,.bar-value,.column-value,.pie-value,.stack-value{font-size:var(--chart-label-size,12px)}
+
+/* Keep long mobile chart labels at a usable size inside their own scroller. */
+@media(max-width:700px){.chart-scroll svg{min-width:720px}}
+
+/* Clear circle callouts and tactile report cards. */
+.pie-leader{fill:none;stroke:#a39dc4;stroke-width:1.2;opacity:.75}
+.pie-category{fill:var(--muted);font-weight:600}
+.pie-callout .pie-value{font-size:17px}
+.viz-panel{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.viz-panel.will-reveal.revealed{transition:opacity .7s ease,transform .3s ease,box-shadow .3s ease,border-color .3s ease}
+@media(hover:hover) and (pointer:fine){
+ .viz-panel:hover,.viz-panel.will-reveal.revealed:hover{transform:translateY(-4px) scale(1.012);border-color:#69518c;box-shadow:0 12px 32px #0005,0 0 22px #9b7bff12;z-index:2}
+}
+.viz-panel:focus-within,.viz-panel.will-reveal.revealed:focus-within{transform:translateY(-3px) scale(1.008);border-color:var(--cyan);box-shadow:0 8px 24px #0004;z-index:2}
+@media(prefers-reduced-motion:reduce){
+ .viz-panel:hover,.viz-panel:focus-within,.viz-panel.will-reveal.revealed:hover,.viz-panel.will-reveal.revealed:focus-within{transform:none;transition:none}
+}
+
+/* Readable type and room for complete labels at every viewport size. */
+.report-title p,.viz-subtitle,.method-paragraph,.method-panel li,.kpi-note,.chart-legend,.data-table,.title-select{font-size:14px;line-height:1.6}
+.kpi h3,.selection-summary span,.filter-reset,.filter-chip,.section-next{font-size:13px}
+.viz-panel h3,.method-panel h3{font-size:18px;line-height:1.45}
+.kpi{min-height:165px;padding:16px 12px}
+.kpi h3{font-size:13px}
+.kpi-value{margin:12px 0 18px}
+.kpi-note{overflow-wrap:anywhere}
+.table-scroll{max-height:none}
+.data-table th,.data-table td{padding:14px 10px}
+.data-table th{position:static}
+.regions-grid{grid-template-columns:1fr 1fr}
+.regions-grid>:last-child{grid-column:1 / -1}
+.launch-grid{grid-template-columns:1fr 1fr}
+.launch-grid>:first-child{grid-column:1 / -1}
+.chart-scroll{padding-bottom:18px;overflow-x:auto;overflow-y:hidden}
+.chart-scroll svg{min-width:600px;overflow:visible}
+.pie-callout .pie-value{font-size:var(--chart-label-size,18px)}
+.donut-total{font-size:52px}
+.method-panel{min-height:0}
+.chart-tooltip{font-size:14px}
+@media(max-width:1100px){
+ .report-grid{grid-template-columns:1fr}
+ .report-grid>:first-child,.report-grid>:last-child{grid-column:auto}
+ .kpi-count-5{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kpi-value{font-size:34px}
+}
+@media(max-width:700px){
+ .viz-panel h3,.method-panel h3{font-size:18px}
+ .kpi h3{font-size:13px}
+ .kpi{min-height:190px}
+ .kpi-note{font-size:14px}
+ .chart-scroll svg{min-width:700px}
+ .chart-legend{gap:10px 18px}
+ .table-scroll{padding-bottom:12px}
+}
+
+/* A centered workspace within one continuous, full-width atmosphere. */
+.stage,.report-section{background:transparent}
+.scroll-intro{background:transparent}
+.app{background:linear-gradient(90deg,rgba(15,11,26,.12),rgba(15,11,26,.72) 25%,rgba(15,11,26,.72) 75%,rgba(15,11,26,.12))}
+.report-section{position:relative;isolation:isolate;padding-bottom:22px}
+.report-section::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(155,123,255,.025),transparent 55%);border-top:1px solid rgba(155,123,255,.045)}
+.section-heading::before{background:linear-gradient(90deg,transparent,rgba(155,123,255,.14),transparent)}
+.top{background:rgba(7,4,14,.92)}
+.top::before{content:"";position:absolute;inset:0 calc((100% - 100vw)/2);z-index:-1;background:rgba(7,4,14,.92);border-bottom:1px solid rgba(155,123,255,.1);pointer-events:none}
+.report-grid{align-items:start}
+.report-title{margin-bottom:18px}
+.report-host{padding-bottom:20px}
+.kpi{min-height:150px;padding:14px 12px}
+.kpi-value{margin:8px 0 12px}
+.chart-scroll{padding-bottom:12px}
+.chart-scroll svg{max-width:850px;margin-inline:auto}
+.overview-grid .chart-scroll svg,.gtav-grid .chart-scroll svg{max-width:900px}
+.regions-grid>:last-child .chart-scroll svg{max-width:900px}
+.method-panel{padding:20px}
+.method-panel li{margin-bottom:10px}
+@media(min-width:1101px){
+ .launch-grid{grid-template-columns:1.4fr 1fr}
+ .launch-grid>:first-child{grid-column:auto}
+ .launch-grid>:last-child{grid-column:1 / -1}
+ .launch-grid>:last-child .chart-scroll svg{max-width:720px}
+}
+@media(max-width:700px){.kpi{min-height:170px}.app{background:rgba(15,11,26,.3)}.report-section::before{width:100%;border:0}}
+
+/* Every chart fits its card: no internal horizontal scrolling. */
+.chart-scroll{overflow:visible;width:100%;min-width:0;padding-bottom:12px}
+.chart-scroll svg{width:100%;min-width:0!important;max-width:100%;height:auto;display:block}
+.table-scroll{overflow:visible;max-width:100%}
+.data-table{table-layout:fixed;overflow-wrap:anywhere}
+.data-table th:first-child,.data-table td:first-child{width:42%}
+.table-select{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.data-table td:not(:first-child){white-space:normal}
+@media(max-width:700px){
+ .data-table{font-size:12px}
+ .data-table th,.data-table td{padding:10px 4px}
+ .chart-scroll svg{min-width:0!important}
+ .gtav-grid,.titles-grid{grid-template-columns:1fr}
+}
+
+/* Keep chart rows connected, without holes under shorter neighbors. */
+.report-grid{align-items:stretch;gap:10px;margin-top:12px}
+.report-grid>.viz-panel{height:100%;display:flex;flex-direction:column}
+.report-grid>.viz-panel>.chart-scroll{flex:1;display:flex;align-items:center;padding-bottom:4px}
+.report-grid>.viz-panel>.chart-scroll svg{flex:none}
+.report-grid>.viz-panel>.chart-legend:last-child{margin-top:auto;padding-top:10px;margin-bottom:0}
+.viz-panel{padding:16px}
+.kpi-grid{gap:10px}
+.report-host{padding-bottom:10px}
+.report-section{padding-bottom:10px}
+.method-paragraph{margin:12px 0}
+.scope-panel .method-paragraph:last-child{margin-bottom:0}
+@media(max-width:1100px){.report-grid>.viz-panel{height:auto}}
+
+/* Reveal the existing page through an expanding GTA wanted star. */
+.app.star-revealing{z-index:101;background:#0b0713;opacity:1;visibility:visible;transition:none;will-change:clip-path;pointer-events:none}
+
+/* Loading star: wait by the bar, fly to center, then open the page. */
+.i-progress-row{display:flex;align-items:center;gap:14px;margin-top:10px}
+#intro .i-progress-row .i-bar{flex:1;min-width:0;margin-top:0}
+.loading-star{display:block;width:30px;height:30px;flex:none;fill:#ffe3ad;filter:drop-shadow(0 0 9px #ffb4d56b);animation:loadingStarGlow 1.8s ease-in-out infinite alternate}
+.travel-star{position:fixed;z-index:102;width:64px;height:64px;overflow:visible;pointer-events:none;fill:#ffe3ad;stroke:#ffe3ad;stroke-width:1.5;filter:drop-shadow(0 0 12px #ffb4d599);will-change:transform,left,top}
+.travel-star[hidden]{display:none}
+.travel-star polygon{transition:fill-opacity .2s ease}
+.travel-star.is-opening polygon{fill-opacity:0}
+@keyframes loadingStarGlow{from{filter:drop-shadow(0 0 3px #ffb4d533)}to{filter:drop-shadow(0 0 12px #ffb4d5aa)}}
+@media(prefers-reduced-motion:reduce){.loading-star{animation:none}}
+
+/* Give the moving star a clear visual stage before the zoom begins. */
+#intro.star-flight .i-inner{opacity:.3;transition:opacity .7s ease}
+#intro.star-flight .i-load{opacity:1;animation:none}
+.travel-star{filter:drop-shadow(0 0 8px #fff0c7) drop-shadow(0 0 24px #ffb4d5aa)}
